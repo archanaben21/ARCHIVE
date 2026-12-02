@@ -1,5 +1,5 @@
 
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 void main() {
   runApp(const ArchiveApp());
@@ -11,7 +11,6 @@ class ArchiveApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const background = Color(0xFFF7F4EE);
-    
 
     return MaterialApp(
       debugShowCheckedModeBanner: false,
@@ -30,63 +29,124 @@ class ArchiveApp extends StatelessWidget {
   }
 }
 
-class ArchiveHome extends StatelessWidget {
+// --------------------------------------------------
+// ARCHIVE HOME
+// --------------------------------------------------
+
+class ArchiveHome extends StatefulWidget {
   const ArchiveHome({super.key});
 
+  @override
+  State<ArchiveHome> createState() => _ArchiveHomeState();
+}
+
+class _ArchiveHomeState extends State<ArchiveHome> {
   static const charcoal = Color(0xFF33332F);
   static const muted = Color(0xFF858078);
-  static const cream = Color(0xFFF7F4EE);
   static const card = Color(0xFFECE6DB);
   static const accent = Color(0xFFAA9275);
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final isWide = constraints.maxWidth >= 850;
+  int _selectedIndex = 0;
+  
+  
+@override
+Widget build(BuildContext context) {
+  return LayoutBuilder(
+    builder: (context, constraints) {
+      final isWide = constraints.maxWidth >= 850;
 
-            return Row(
-              children: [
-                if (isWide) const ArchiveSidebar(),
-                Expanded(
-                  child: SingleChildScrollView(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: isWide ? 56 : 24,
-                      vertical: 32,
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _buildHeader(context),
-                        const SizedBox(height: 65),
-                        _buildWelcome(),
-                        const SizedBox(height: 40),
-                        _buildQuickActions(context),
-                        const SizedBox(height: 52),
-                        _buildCollections(),
-                        const SizedBox(height: 48),
-                        _buildRecentSection(),
-                        const SizedBox(height: 40),
-                        const Text(
-                          'ARCHIVE — Your life, kept close.',
-                          style: TextStyle(
-                            color: muted,
-                            fontSize: 12,
-                          ),
+      return Scaffold(
+        body: SafeArea(
+          child: Row(
+            children: [
+              if (isWide)
+                ArchiveSidebar(
+                  selectedIndex: _selectedIndex,
+                  onItemSelected: (index) {
+                    setState(() {
+                      _selectedIndex = index;
+                    });
+                  },
+                ),
+
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: isWide ? 56 : 24,
+                    vertical: 32,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _buildHeader(context),
+                      const SizedBox(height: 65),
+                      _buildWelcome(),
+                      const SizedBox(height: 40),
+                      _buildQuickActions(context),
+                      const SizedBox(height: 52),
+                      _buildCollections(),
+                      const SizedBox(height: 48),
+                      _buildRecentSection(),
+                      const SizedBox(height: 40),
+                      const Text(
+                        'ARCHIVE — Your life, kept close.',
+                        style: TextStyle(
+                          color: muted,
+                          fontSize: 12,
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 ),
-              ],
-            );
-          },
+              ),
+            ],
+          ),
         ),
-      ),
-    );
-  }
+
+        bottomNavigationBar: isWide
+            ? null
+            : NavigationBar(
+                selectedIndex: _selectedIndex == 5
+                    ? 4
+                    : (_selectedIndex <= 3 ? _selectedIndex : 0),
+                backgroundColor: const Color(0xFFF7F4EE),
+                indicatorColor: const Color(0xFFECE6DB),
+                onDestinationSelected: (index) {
+                  setState(() {
+                    _selectedIndex = index == 4 ? 5 : index;
+                  });
+                },
+                destinations: const [
+                  NavigationDestination(
+                    icon: Icon(Icons.home_outlined),
+                    selectedIcon: Icon(Icons.home),
+                    label: 'Home',
+                  ),
+                  NavigationDestination(
+                    icon: Icon(Icons.photo_library_outlined),
+                    label: 'Memories',
+                  ),
+                  NavigationDestination(
+                    icon: Icon(Icons.collections_bookmark_outlined),
+                    label: 'Collections',
+                  ),
+                  NavigationDestination(
+                    icon: Icon(Icons.edit_note_outlined),
+                    label: 'Notes',
+                  ),
+                  NavigationDestination(
+                    icon: Icon(Icons.settings_outlined),
+                    label: 'Settings',
+                  ),
+                ],
+              ),
+      );
+    },
+  );
+}
+
+
+  // HEADER
 
   Widget _buildHeader(BuildContext context) {
     return Row(
@@ -126,6 +186,8 @@ class ArchiveHome extends StatelessWidget {
     );
   }
 
+  // WELCOME SECTION
+
   Widget _buildWelcome() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -149,7 +211,6 @@ class ArchiveHome extends StatelessWidget {
             fontWeight: FontWeight.w400,
           ),
         ),
-        const SizedBox(height: 18),
         Text(
           'A quiet place for everything you want to keep.',
           style: TextStyle(
@@ -162,6 +223,8 @@ class ArchiveHome extends StatelessWidget {
     );
   }
 
+  // QUICK ACTIONS
+
   Widget _buildQuickActions(BuildContext context) {
     return Wrap(
       spacing: 12,
@@ -171,7 +234,9 @@ class ArchiveHome extends StatelessWidget {
           onPressed: () {
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(
-                content: Text('Your archive creation space is coming soon.'),
+                content: Text(
+                  'Your archive creation space is coming soon.',
+                ),
               ),
             );
           },
@@ -202,24 +267,34 @@ class ArchiveHome extends StatelessWidget {
     );
   }
 
+  // COLLECTIONS
+
   Widget _buildCollections() {
     final collections = [
-      ('01', 'Memories', 'Moments worth keeping', Icons.photo_library_outlined),
-      ('02', 'Notes', 'Thoughts and ideas', Icons.edit_note_outlined),
-      ('03', 'Places', 'Journeys and destinations', Icons.map_outlined),
-      ('04', 'Interests', 'Everything that inspires you', Icons.bookmark_border),
+      ('01', 'Memories', 'Moments worth keeping',
+          Icons.photo_library_outlined),
+      ('02', 'Notes', 'Thoughts and ideas',
+          Icons.edit_note_outlined),
+      ('03', 'Places', 'Journeys and destinations',
+          Icons.map_outlined),
+      ('04', 'Interests', 'Everything that inspires you',
+          Icons.bookmark_border),
     ];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _sectionTitle('Your collections', 'A place for everything'),
+        _sectionTitle(
+          'Your collections',
+          'A place for everything',
+        ),
         const SizedBox(height: 22),
         GridView.builder(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
           itemCount: collections.length,
-          gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+          gridDelegate:
+              const SliverGridDelegateWithMaxCrossAxisExtent(
             maxCrossAxisExtent: 290,
             mainAxisSpacing: 15,
             crossAxisSpacing: 15,
@@ -239,9 +314,14 @@ class ArchiveHome extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    mainAxisAlignment:
+                        MainAxisAlignment.spaceBetween,
                     children: [
-                      Icon(item.$4, color: charcoal, size: 23),
+                      Icon(
+                        item.$4,
+                        color: charcoal,
+                        size: 23,
+                      ),
                       Text(
                         item.$1,
                         style: const TextStyle(
@@ -252,7 +332,8 @@ class ArchiveHome extends StatelessWidget {
                     ],
                   ),
                   Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                    crossAxisAlignment:
+                        CrossAxisAlignment.start,
                     children: [
                       Text(
                         item.$2,
@@ -281,17 +362,24 @@ class ArchiveHome extends StatelessWidget {
     );
   }
 
+  // RECENTLY ADDED
+
   Widget _buildRecentSection() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _sectionTitle('Recently added', 'Your latest memories'),
+        _sectionTitle(
+          'Recently added',
+          'Your latest memories',
+        ),
         const SizedBox(height: 20),
         Container(
           width: double.infinity,
           padding: const EdgeInsets.all(28),
           decoration: BoxDecoration(
-            border: Border.all(color: const Color(0xFFE5DED2)),
+            border: Border.all(
+              color: const Color(0xFFE5DED2),
+            ),
             borderRadius: BorderRadius.circular(5),
           ),
           child: const Column(
@@ -326,6 +414,8 @@ class ArchiveHome extends StatelessWidget {
     );
   }
 
+  // SECTION TITLE
+
   Widget _sectionTitle(String title, String subtitle) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -351,8 +441,19 @@ class ArchiveHome extends StatelessWidget {
   }
 }
 
+// --------------------------------------------------
+// ARCHIVE SIDEBAR
+// --------------------------------------------------
+
 class ArchiveSidebar extends StatelessWidget {
-  const ArchiveSidebar({super.key});
+  final int selectedIndex;
+  final ValueChanged<int> onItemSelected;
+
+  const ArchiveSidebar({
+    super.key,
+    required this.selectedIndex,
+    required this.onItemSelected,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -360,17 +461,19 @@ class ArchiveSidebar extends StatelessWidget {
       width: 235,
       decoration: const BoxDecoration(
         border: Border(
-          right: BorderSide(color: Color(0xFFE8E1D6)),
+          right: BorderSide(
+            color: Color(0xFFE8E1D6),
+          ),
         ),
       ),
       padding: const EdgeInsets.symmetric(
         horizontal: 25,
         vertical: 38,
       ),
-      child: const Column(
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          const Text(
             'ARCHIVE',
             style: TextStyle(
               fontSize: 20,
@@ -379,17 +482,53 @@ class ArchiveSidebar extends StatelessWidget {
               color: Color(0xFF33332F),
             ),
           ),
-          SizedBox(height: 65),
-          SidebarItem(icon: Icons.home_outlined, label: 'Home', selected: true),
-          SidebarItem(icon: Icons.photo_library_outlined, label: 'Memories'),
-          SidebarItem(icon: Icons.collections_bookmark_outlined, label: 'Collections'),
-          SidebarItem(icon: Icons.edit_note_outlined, label: 'Notes'),
-          SidebarItem(icon: Icons.search, label: 'Search'),
-          Spacer(),
-          Divider(color: Color(0xFFE8E1D6)),
-          SidebarItem(icon: Icons.settings_outlined, label: 'Settings'),
-          SizedBox(height: 15),
-          Text(
+          const SizedBox(height: 65),
+
+          SidebarItem(
+            icon: Icons.home_outlined,
+            label: 'Home',
+            selected: selectedIndex == 0,
+            onTap: () => onItemSelected(0),
+          ),
+          SidebarItem(
+            icon: Icons.photo_library_outlined,
+            label: 'Memories',
+            selected: selectedIndex == 1,
+            onTap: () => onItemSelected(1),
+          ),
+          SidebarItem(
+            icon: Icons.collections_bookmark_outlined,
+            label: 'Collections',
+            selected: selectedIndex == 2,
+            onTap: () => onItemSelected(2),
+          ),
+          SidebarItem(
+            icon: Icons.edit_note_outlined,
+            label: 'Notes',
+            selected: selectedIndex == 3,
+            onTap: () => onItemSelected(3),
+          ),
+          SidebarItem(
+            icon: Icons.search,
+            label: 'Search',
+            selected: selectedIndex == 4,
+            onTap: () => onItemSelected(4),
+          ),
+
+          const Spacer(),
+          const Divider(
+            color: Color(0xFFE8E1D6),
+          ),
+
+          SidebarItem(
+            icon: Icons.settings_outlined,
+            label: 'Settings',
+            selected: selectedIndex == 5,
+            onTap: () => onItemSelected(5),
+          ),
+
+          const SizedBox(height: 15),
+          const Text(
             'VERSION 0.1.0',
             style: TextStyle(
               fontSize: 9,
@@ -403,16 +542,22 @@ class ArchiveSidebar extends StatelessWidget {
   }
 }
 
+// --------------------------------------------------
+// SIDEBAR ITEM
+// --------------------------------------------------
+
 class SidebarItem extends StatelessWidget {
   final IconData icon;
   final String label;
   final bool selected;
+  final VoidCallback onTap;
 
   const SidebarItem({
     super.key,
     required this.icon,
     required this.label,
     this.selected = false,
+    required this.onTap,
   });
 
   @override
@@ -421,7 +566,9 @@ class SidebarItem extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 12),
       child: Container(
         decoration: BoxDecoration(
-          color: selected ? const Color(0xFFECE6DB) : Colors.transparent,
+          color: selected
+              ? const Color(0xFFECE6DB)
+              : Colors.transparent,
           borderRadius: BorderRadius.circular(5),
         ),
         child: ListTile(
@@ -436,11 +583,15 @@ class SidebarItem extends StatelessWidget {
             style: TextStyle(
               fontSize: 13,
               color: const Color(0xFF33332F),
-              fontWeight: selected ? FontWeight.bold : FontWeight.normal,
+              fontWeight: selected
+                  ? FontWeight.bold
+                  : FontWeight.normal,
             ),
           ),
-          contentPadding: const EdgeInsets.symmetric(horizontal: 10),
-          onTap: () {},
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 10,
+          ),
+          onTap: onTap,
         ),
       ),
     );

@@ -1,3 +1,100 @@
-### ARCHIVE — Day 1 Development Progress (30 November 2026)
+give me day 1 and day 2 check list
 
-Today, I started setting up the development environment for ARCHIVE, a cross-platform personal collection application built using Flutter and Dart. I created the main project folder `ARCHIVE` in my Documents directory and installed the Flutter SDK (version 3.50.1), Dart (version 3.14.0), and Git (version 2.56.0). I configured the Flutter SDK path (`C:\src\flutter\bin`) in Windows Environment Variables and installed the Flutter and Dart extensions in Visual Studio Code. I also verified the setup using `flutter --version`, `flutter doctor`, `git --version`, and `flutter devices`. Flutter successfully recognises Windows, Google Chrome and Microsoft Edge as available development devices. Android Studio installation is currently in progress to configure Android development tools, SDK components and emulators. I also established ARCHIVE's initial design identity: Cherry Red and Champagne Gold with a light appearance. The next step is to initialise the Flutter project using `flutter create --project-name archive .` and begin developing the frontend, starting with the Home Screen and navigation system.
+Day 1 — November 30, 2026
+
+Completed
+Foundation and project setup
+
+
+Install Flutter SDK
+
+Install and configure Git
+
+Set up VS Code and Flutter extension
+
+Create the Flutter project
+
+Configure pubspec.yaml
+
+Run flutter pub get
+
+Build the initial ARCHIVE dashboard
+
+Create the project README
+
+Create GitHub repository
+
+Connect local project to GitHub
+
+Push initial code to GitHub
+
+Download Android command-line tools
+
+Install Java 17
+Day 2 — December 1, 2026
+
+Completed
+Android setup, testing and dashboard
+
+
+Configure Android SDK
+
+Install Android platform tools
+
+Install Android SDK Platform 35
+
+Install Android Build Tools
+
+Install Android emulator
+
+Install Android system image
+
+Accept Android licences
+
+Run flutter doctor
+
+Create ARCHIVE_Phone emulator
+
+Launch ARCHIVE on Android emulator
+
+Fix dashboard grid layout
+
+Update widget tests for ARCHIVE
+
+Run flutter test successfully
+
+Run flutter analyze successfully
+
+Move project to C:\Projects\ARCHIVE
+
+Resolve GitHub push conflict using rebase
+
+Push completed work to GitHub
+Current project status
+2/2
+Days completed
+Passing
+Tests and analysis
+What we have built so far
+
+A working Flutter application.
+
+An initial ARCHIVE dashboard.
+
+An Android emulator environment.
+
+A tested and analysed codebase.
+
+A GitHub repository synced with our work.
+
+Day 3 — Coming next
+
+Improve dashboard design
+
+Build bottom navigation
+
+Create the Memories screen
+
+Design the Add Memory feature
+
+Begin planning how memories will be saved

@@ -1,6 +1,11 @@
 
 import 'package:flutter/material.dart';
 
+import 'screens/memories_screen.dart';
+import 'screens/collections_screen.dart';
+import 'screens/notes_screen.dart';
+import 'screens/settings_screen.dart';
+
 void main() {
   runApp(const ArchiveApp());
 }
@@ -49,6 +54,7 @@ class _ArchiveHomeState extends State<ArchiveHome> {
   int _selectedIndex = 0;
   
   
+
 @override
 Widget build(BuildContext context) {
   return LayoutBuilder(
@@ -70,34 +76,49 @@ Widget build(BuildContext context) {
                 ),
 
               Expanded(
-                child: SingleChildScrollView(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: isWide ? 56 : 24,
-                    vertical: 32,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _buildHeader(context),
-                      const SizedBox(height: 65),
-                      _buildWelcome(),
-                      const SizedBox(height: 40),
-                      _buildQuickActions(context),
-                      const SizedBox(height: 52),
-                      _buildCollections(),
-                      const SizedBox(height: 48),
-                      _buildRecentSection(),
-                      const SizedBox(height: 40),
-                      const Text(
-                        'ARCHIVE — Your life, kept close.',
-                        style: TextStyle(
-                          color: muted,
-                          fontSize: 12,
+                child: _selectedIndex == 0
+                    ? SingleChildScrollView(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: isWide ? 56 : 24,
+                          vertical: 32,
                         ),
-                      ),
-                    ],
-                  ),
-                ),
+                        child: Column(
+                          crossAxisAlignment:
+                              CrossAxisAlignment.start,
+                          children: [
+                            _buildHeader(context),
+                            const SizedBox(height: 65),
+                            _buildWelcome(),
+                            const SizedBox(height: 40),
+                            _buildQuickActions(context),
+                            const SizedBox(height: 52),
+                            _buildCollections(),
+                            const SizedBox(height: 48),
+                            _buildRecentSection(),
+                            const SizedBox(height: 40),
+                            const Text(
+                              'ARCHIVE — Your life, kept close.',
+                              style: TextStyle(
+                                color: muted,
+                                fontSize: 12,
+                              ),
+                            ),
+                          ],
+                        ),
+                      )
+                    : _selectedIndex == 1
+                        ? const MemoriesScreen()
+                        : _selectedIndex == 2
+                            ? const CollectionsScreen()
+                            : _selectedIndex == 3
+                                ? const NotesScreen()
+                                : _selectedIndex == 5
+                                    ? const SettingsScreen()
+                                    : const Center(
+                                        child: Text(
+                                          'Search is coming soon.',
+                                        ),
+                                      ),
               ),
             ],
           ),
@@ -108,12 +129,17 @@ Widget build(BuildContext context) {
             : NavigationBar(
                 selectedIndex: _selectedIndex == 5
                     ? 4
-                    : (_selectedIndex <= 3 ? _selectedIndex : 0),
-                backgroundColor: const Color(0xFFF7F4EE),
-                indicatorColor: const Color(0xFFECE6DB),
+                    : (_selectedIndex <= 3
+                        ? _selectedIndex
+                        : 0),
+                backgroundColor:
+                    const Color(0xFFF7F4EE),
+                indicatorColor:
+                    const Color(0xFFECE6DB),
                 onDestinationSelected: (index) {
                   setState(() {
-                    _selectedIndex = index == 4 ? 5 : index;
+                    _selectedIndex =
+                        index == 4 ? 5 : index;
                   });
                 },
                 destinations: const [
@@ -127,7 +153,9 @@ Widget build(BuildContext context) {
                     label: 'Memories',
                   ),
                   NavigationDestination(
-                    icon: Icon(Icons.collections_bookmark_outlined),
+                    icon: Icon(
+                      Icons.collections_bookmark_outlined,
+                    ),
                     label: 'Collections',
                   ),
                   NavigationDestination(
@@ -144,6 +172,7 @@ Widget build(BuildContext context) {
     },
   );
 }
+
 
 
   // HEADER
@@ -546,6 +575,7 @@ class ArchiveSidebar extends StatelessWidget {
 // SIDEBAR ITEM
 // --------------------------------------------------
 
+
 class SidebarItem extends StatelessWidget {
   final IconData icon;
   final String label;
@@ -564,13 +594,12 @@ class SidebarItem extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
-      child: Container(
-        decoration: BoxDecoration(
-          color: selected
-              ? const Color(0xFFECE6DB)
-              : Colors.transparent,
-          borderRadius: BorderRadius.circular(5),
-        ),
+      child: Material(
+        color: selected
+            ? const Color(0xFFECE6DB)
+            : Colors.transparent,
+        borderRadius: BorderRadius.circular(5),
+        clipBehavior: Clip.antiAlias,
         child: ListTile(
           dense: true,
           leading: Icon(

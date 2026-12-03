@@ -87,14 +87,34 @@ A tested and analysed codebase.
 
 A GitHub repository synced with our work.
 
-Day 3 — Coming next
+ARCHIVE – Day 3 Checklist
+Day 3 progress completed
+Date: 2 December 2026
+Development
+- [x] Reviewed and updated the main Flutter layout.
+- [x] Implemented responsive desktop and mobile layouts.
+- [x] Added desktop sidebar navigation.
+- [x] Connected sidebar selection to application state.
+- [x] Added mobile bottom navigation.
+- [x] Added five navigation destinations: Home, Memories, Collections, Notes and Settings.
+- [x] Styled navigation using ARCHIVE's cream and muted colour palette.
+- [x] Preserved the existing dashboard design.
+- [x] Built and installed the app on the Android emulator.
+- [x] Confirmed the bottom navigation is visible.
+Testing and GitHub
+- [x] Ran flutter analyze.
+- [x] Confirmed no errors or warnings; one informational deprecation notice remains.
+- [x] Ran flutter run.
+- [x] Verified the app on the Android emulator.
+- [x] Staged the project changes.
+- [x] Committed Day 3 changes.
+- [x] Pushed changes to GitHub.
 
-Improve dashboard design
-
-Build bottom navigation
-
-Create the Memories screen
-
-Design the Add Memory feature
-
-Begin planning how memories will be saved
+Pending for Day 4
+- [ ] Make Home navigation functional.
+- [ ] Create the Memories screen.
+- [ ] Create the Collections screen.
+- [ ] Create the Notes screen.
+- [ ] Create the Settings screen.
+- [ ] Connect desktop and mobile navigation to the same screens.
+- [ ] Test navigation on the emulator and desktop layout.

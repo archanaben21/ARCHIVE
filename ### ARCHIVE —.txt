@@ -110,11 +110,12 @@ Testing and GitHub
 - [x] Committed Day 3 changes.
 - [x] Pushed changes to GitHub.
 
-Pending for Day 4
-- [ ] Make Home navigation functional.
-- [ ] Create the Memories screen.
-- [ ] Create the Collections screen.
-- [ ] Create the Notes screen.
-- [ ] Create the Settings screen.
-- [ ] Connect desktop and mobile navigation to the same screens.
-- [ ] Test navigation on the emulator and desktop layout.
+ARCHIVE — Day 4 checklist
+- [x] Created separate screen files.
+- [x] Connected all five screens.
+- [x] Implemented screen navigation.
+- [x] Tested all five screens in Chrome.
+- [x] Fixed the sidebar Material/ListTile issue.
+- [x] Ran flutter analyze.
+- [x] Staged all changes.
+- [x] Committed to Git.

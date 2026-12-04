@@ -5,6 +5,7 @@ import 'screens/memories_screen.dart';
 import 'screens/collections_screen.dart';
 import 'screens/notes_screen.dart';
 import 'screens/settings_screen.dart';
+import 'screens/home_screen.dart';
 
 void main() {
   runApp(const ArchiveApp());
@@ -46,11 +47,6 @@ class ArchiveHome extends StatefulWidget {
 }
 
 class _ArchiveHomeState extends State<ArchiveHome> {
-  static const charcoal = Color(0xFF33332F);
-  static const muted = Color(0xFF858078);
-  static const card = Color(0xFFECE6DB);
-  static const accent = Color(0xFFAA9275);
-
   int _selectedIndex = 0;
 
   @override
@@ -73,7 +69,7 @@ class _ArchiveHomeState extends State<ArchiveHome> {
                     },
                   ),
                 Expanded(
-                  child: _buildSelectedContent(isWide),
+                  child: _buildSelectedContent(),
                 ),
               ],
             ),
@@ -124,36 +120,15 @@ class _ArchiveHomeState extends State<ArchiveHome> {
   // SELECTED SCREEN
   // --------------------------------------------------
 
-  Widget _buildSelectedContent(bool isWide) {
+  Widget _buildSelectedContent() {
     switch (_selectedIndex) {
       case 0:
-        return SingleChildScrollView(
-          padding: EdgeInsets.symmetric(
-            horizontal: isWide ? 56 : 24,
-            vertical: 32,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _buildHeader(context),
-              const SizedBox(height: 65),
-              _buildWelcome(),
-              const SizedBox(height: 40),
-              _buildQuickActions(context),
-              const SizedBox(height: 52),
-              _buildCollections(),
-              const SizedBox(height: 48),
-              _buildRecentSection(),
-              const SizedBox(height: 40),
-              const Text(
-                'ARCHIVE — Your life, kept close.',
-                style: TextStyle(
-                  color: muted,
-                  fontSize: 12,
-                ),
-              ),
-            ],
-          ),
+        return HomeScreen(
+          onNavigate: (index) {
+            setState(() {
+              _selectedIndex = index;
+            });
+          },
         );
 
       case 1:
@@ -173,324 +148,6 @@ class _ArchiveHomeState extends State<ArchiveHome> {
           child: Text('Search is coming soon.'),
         );
     }
-  }
-
-  // --------------------------------------------------
-  // HEADER
-  // --------------------------------------------------
-
-  Widget _buildHeader(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        const Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'ARCHIVE',
-              style: TextStyle(
-                fontSize: 23,
-                fontWeight: FontWeight.bold,
-                letterSpacing: 4,
-                color: charcoal,
-              ),
-            ),
-            SizedBox(height: 5),
-            Text(
-              'A PERSONAL COLLECTION OF LIFE',
-              style: TextStyle(
-                fontSize: 9,
-                letterSpacing: 2,
-                color: muted,
-              ),
-            ),
-          ],
-        ),
-        IconButton(
-          onPressed: () {},
-          icon: const Icon(Icons.account_circle_outlined),
-          iconSize: 29,
-          color: charcoal,
-          tooltip: 'Profile',
-        ),
-      ],
-    );
-  }
-
-  // --------------------------------------------------
-  // WELCOME SECTION
-  // --------------------------------------------------
-
-  Widget _buildWelcome() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text(
-          'YOUR SPACE. YOUR STORIES.',
-          style: TextStyle(
-            color: accent,
-            fontSize: 11,
-            letterSpacing: 2.5,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        const SizedBox(height: 18),
-        const Text(
-          'A life worth\nremembering.',
-          style: TextStyle(
-            fontSize: 46,
-            height: 1.15,
-            color: charcoal,
-            fontWeight: FontWeight.w400,
-          ),
-        ),
-        Text(
-          'A quiet place for everything you want to keep.',
-          style: TextStyle(
-            fontFamily: 'sans-serif',
-            fontSize: 14,
-            color: muted,
-          ),
-        ),
-      ],
-    );
-  }
-
-  // --------------------------------------------------
-  // QUICK ACTIONS
-  // --------------------------------------------------
-
-  Widget _buildQuickActions(BuildContext context) {
-    return Wrap(
-      spacing: 12,
-      runSpacing: 12,
-      children: [
-        FilledButton.icon(
-          onPressed: () {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text(
-                  'Your archive creation space is coming soon.',
-                ),
-              ),
-            );
-          },
-          icon: const Icon(Icons.add),
-          label: const Text('Add to Archive'),
-          style: FilledButton.styleFrom(
-            backgroundColor: charcoal,
-            foregroundColor: Colors.white,
-            padding: const EdgeInsets.symmetric(
-              horizontal: 22,
-              vertical: 17,
-            ),
-          ),
-        ),
-        OutlinedButton.icon(
-          onPressed: () {},
-          icon: const Icon(Icons.search),
-          label: const Text('Explore'),
-          style: OutlinedButton.styleFrom(
-            foregroundColor: charcoal,
-            padding: const EdgeInsets.symmetric(
-              horizontal: 22,
-              vertical: 17,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  // --------------------------------------------------
-  // COLLECTIONS
-  // --------------------------------------------------
-
-  Widget _buildCollections() {
-    final collections = [
-      ('01', 'Memories', 'Moments worth keeping',
-          Icons.photo_library_outlined),
-      ('02', 'Notes', 'Thoughts and ideas',
-          Icons.edit_note_outlined),
-      ('03', 'Places', 'Journeys and destinations',
-          Icons.map_outlined),
-      ('04', 'Interests', 'Everything that inspires you',
-          Icons.bookmark_border),
-    ];
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _sectionTitle(
-          'Your collections',
-          'A place for everything',
-        ),
-        const SizedBox(height: 22),
-        GridView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          itemCount: collections.length,
-          gridDelegate:
-              const SliverGridDelegateWithMaxCrossAxisExtent(
-            maxCrossAxisExtent: 290,
-            mainAxisSpacing: 15,
-            crossAxisSpacing: 15,
-            mainAxisExtent: 155,
-          ),
-          itemBuilder: (context, index) {
-            final item = collections[index];
-
-            return InkWell(
-              onTap: () {
-                if (index == 0) {
-                  setState(() {
-                    _selectedIndex = 1;
-                  });
-                } else if (index == 1) {
-                  setState(() {
-                    _selectedIndex = 3;
-                  });
-                }
-              },
-              borderRadius: BorderRadius.circular(5),
-              child: Container(
-                padding: const EdgeInsets.all(22),
-                decoration: BoxDecoration(
-                  color: card,
-                  borderRadius: BorderRadius.circular(5),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Icon(
-                          item.$4,
-                          color: charcoal,
-                          size: 23,
-                        ),
-                        Text(
-                          item.$1,
-                          style: const TextStyle(
-                            color: muted,
-                            fontSize: 11,
-                          ),
-                        ),
-                      ],
-                    ),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          item.$2,
-                          style: const TextStyle(
-                            fontSize: 20,
-                            color: charcoal,
-                          ),
-                        ),
-                        const SizedBox(height: 5),
-                        Text(
-                          item.$3,
-                          style: const TextStyle(
-                            fontFamily: 'sans-serif',
-                            fontSize: 11,
-                            color: muted,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            );
-          },
-        ),
-      ],
-    );
-  }
-
-  // --------------------------------------------------
-  // RECENTLY ADDED
-  // --------------------------------------------------
-
-  Widget _buildRecentSection() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _sectionTitle(
-          'Recently added',
-          'Your latest memories',
-        ),
-        const SizedBox(height: 20),
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(28),
-          decoration: BoxDecoration(
-            border: Border.all(
-              color: const Color(0xFFE5DED2),
-            ),
-            borderRadius: BorderRadius.circular(5),
-          ),
-          child: const Column(
-            children: [
-              Icon(
-                Icons.auto_stories_outlined,
-                size: 35,
-                color: accent,
-              ),
-              SizedBox(height: 14),
-              Text(
-                'Your story starts here.',
-                style: TextStyle(
-                  color: charcoal,
-                  fontSize: 19,
-                ),
-              ),
-              SizedBox(height: 8),
-              Text(
-                'The things you save will find a home here.',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontFamily: 'sans-serif',
-                  color: muted,
-                  fontSize: 12,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  // --------------------------------------------------
-  // SECTION TITLE
-  // --------------------------------------------------
-
-  Widget _sectionTitle(String title, String subtitle) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          title,
-          style: const TextStyle(
-            fontSize: 25,
-            color: charcoal,
-          ),
-        ),
-        const SizedBox(height: 6),
-        Text(
-          subtitle,
-          style: const TextStyle(
-            fontFamily: 'sans-serif',
-            fontSize: 12,
-            color: muted,
-          ),
-        ),
-      ],
-    );
   }
 }
 

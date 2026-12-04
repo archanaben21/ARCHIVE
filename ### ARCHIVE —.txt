@@ -131,3 +131,15 @@ ARCHIVE — Day 5: Under 10 Checklist 🤎
 7. [x] Added date selection and display.
 8. [x] Implemented memory deletion.
 9. [x] Tested the feature in Chrome and ran Flutter analysis.
+
+ARCHIVE — Day 6 Checklist
+SQLite database and persistent storage
+Completed
+- [x] Set up the Windows development environment.
+- [x] Installed the required C++ build tools.
+- [x] Configured the Windows SDK and CMake tools.
+- [x] Checked Flutter and Windows desktop support.
+- [x] Connected ARCHIVE to its SQLite database.
+- [x] Implemented saving memories to the database.
+- [x] Tested persistence after closing and reopening the app.
+- [x] Confirmed previously saved memories remain available.

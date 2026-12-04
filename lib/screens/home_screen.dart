@@ -3,7 +3,12 @@ import 'package:flutter/material.dart';
 import '../database/archive_database.dart';
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
+  final ValueChanged<int>? onNavigate;
+
+  const HomeScreen({
+    super.key,
+    this.onNavigate,
+  });
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -36,9 +41,7 @@ class _HomeScreenState extends State<HomeScreen> {
     try {
       final memories = await _database.getAllMemories();
 
-      memories.sort(
-        (a, b) => b.date.compareTo(a.date),
-      );
+      memories.sort((a, b) => b.date.compareTo(a.date));
 
       if (!mounted) return;
 
@@ -59,6 +62,10 @@ class _HomeScreenState extends State<HomeScreen> {
     return '${date.day}/${date.month}/${date.year}';
   }
 
+  void _navigate(int index) {
+    widget.onNavigate?.call(index);
+  }
+
   @override
   void dispose() {
     _database.close();
@@ -71,177 +78,453 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return Container(
       color: cream,
-      padding: const EdgeInsets.all(32),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            'Welcome to ARCHIVE',
-            style: TextStyle(
-              fontSize: 34,
-              color: charcoal,
-            ),
-          ),
-          const SizedBox(height: 10),
-          const Text(
-            'A personal collection of life.',
-            style: TextStyle(
-              fontSize: 15,
-              color: muted,
-            ),
-          ),
-          const SizedBox(height: 35),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(
+          horizontal: 32,
+          vertical: 32,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // HEADER
 
-          // MEMORY COUNT
-
-          Container(
-            width: 260,
-            padding: const EdgeInsets.all(24),
-            decoration: BoxDecoration(
-              color: cardColour,
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Icon(
-                  Icons.auto_stories_outlined,
-                  color: accent,
-                  size: 28,
-                ),
-                const SizedBox(height: 16),
-                const Text(
-                  'Your memories',
-                  style: TextStyle(
-                    color: muted,
-                    fontSize: 14,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                _isLoading
-                    ? const CircularProgressIndicator(
-                        color: accent,
-                      )
-                    : Text(
-                        '${_memories.length}',
-                        style: const TextStyle(
-                          color: charcoal,
-                          fontSize: 32,
-                          fontWeight: FontWeight.bold,
-                        ),
+                const Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'ARCHIVE',
+                      style: TextStyle(
+                        fontSize: 23,
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 4,
+                        color: charcoal,
                       ),
-                const SizedBox(height: 4),
-                const Text(
-                  'Moments collected so far',
-                  style: TextStyle(
-                    color: muted,
-                    fontSize: 12,
+                    ),
+                    SizedBox(height: 5),
+                    Text(
+                      'A PERSONAL COLLECTION OF LIFE',
+                      style: TextStyle(
+                        fontSize: 9,
+                        letterSpacing: 2,
+                        color: muted,
+                      ),
+                    ),
+                  ],
+                ),
+                IconButton(
+                  onPressed: _loadMemories,
+                  tooltip: 'Refresh dashboard',
+                  icon: const Icon(
+                    Icons.refresh,
+                    color: charcoal,
                   ),
                 ),
               ],
             ),
-          ),
 
-          const SizedBox(height: 40),
+            const SizedBox(height: 55),
 
-          // RECENT MEMORIES
+            // WELCOME
 
-          Row(
-            children: [
-              const Text(
-                'Recently remembered',
-                style: TextStyle(
-                  fontSize: 22,
-                  color: charcoal,
-                ),
+            const Text(
+              'YOUR SPACE. YOUR STORIES.',
+              style: TextStyle(
+                color: accent,
+                fontSize: 11,
+                letterSpacing: 2.5,
+                fontWeight: FontWeight.bold,
               ),
-              const Spacer(),
-              IconButton(
-                onPressed: _loadMemories,
-                tooltip: 'Refresh memories',
-                icon: const Icon(
-                  Icons.refresh,
-                  color: accent,
-                ),
+            ),
+
+            const SizedBox(height: 18),
+
+            const Text(
+              'A life worth\nremembering.',
+              style: TextStyle(
+                fontSize: 46,
+                height: 1.15,
+                color: charcoal,
+                fontWeight: FontWeight.w400,
               ),
-            ],
-          ),
+            ),
 
-          const SizedBox(height: 16),
+            const SizedBox(height: 12),
 
-          Expanded(
-            child: _isLoading
-                ? const Center(
-                    child: CircularProgressIndicator(
-                      color: accent,
+            const Text(
+              'A quiet place for everything you want to keep.',
+              style: TextStyle(
+                fontSize: 14,
+                color: muted,
+              ),
+            ),
+
+            const SizedBox(height: 35),
+
+            // MEMORY COUNT
+
+            Container(
+              width: 260,
+              padding: const EdgeInsets.all(24),
+              decoration: BoxDecoration(
+                color: cardColour,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Icon(
+                    Icons.auto_stories_outlined,
+                    color: accent,
+                    size: 28,
+                  ),
+                  const SizedBox(height: 16),
+                  const Text(
+                    'Your memories',
+                    style: TextStyle(
+                      color: muted,
+                      fontSize: 14,
                     ),
-                  )
-                : recentMemories.isEmpty
-                    ? const Center(
-                        child: Text(
-                          'Your story starts with your first memory.',
-                          style: TextStyle(
-                            color: muted,
-                            fontSize: 14,
+                  ),
+                  const SizedBox(height: 6),
+                  _isLoading
+                      ? const CircularProgressIndicator(
+                          color: accent,
+                        )
+                      : Text(
+                          '${_memories.length}',
+                          style: const TextStyle(
+                            color: charcoal,
+                            fontSize: 32,
+                            fontWeight: FontWeight.bold,
                           ),
                         ),
-                      )
-                    : ListView.builder(
-                        itemCount: recentMemories.length,
-                        itemBuilder: (context, index) {
-                          final memory = recentMemories[index];
+                  const SizedBox(height: 4),
+                  const Text(
+                    'Moments collected so far',
+                    style: TextStyle(
+                      color: muted,
+                      fontSize: 12,
+                    ),
+                  ),
+                ],
+              ),
+            ),
 
-                          return Card(
-                            color: cardColour,
-                            elevation: 0,
-                            margin: const EdgeInsets.only(
-                              bottom: 14,
-                            ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius:
-                                  BorderRadius.circular(8),
-                            ),
-                            child: Padding(
-                              padding: const EdgeInsets.all(20),
-                              child: Column(
-                                crossAxisAlignment:
-                                    CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    memory.title,
-                                    style: const TextStyle(
-                                      fontSize: 18,
-                                      fontWeight: FontWeight.bold,
-                                      color: charcoal,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 8),
-                                  Text(
-                                    memory.description.isEmpty
-                                        ? 'A moment worth remembering.'
-                                        : memory.description,
-                                    style: const TextStyle(
-                                      fontSize: 14,
-                                      color: muted,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 12),
-                                  Text(
-                                    _formatDate(memory.date),
-                                    style: const TextStyle(
-                                      fontSize: 12,
-                                      color: muted,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          );
-                        },
+            const SizedBox(height: 35),
+
+            // QUICK ACTIONS
+
+            Wrap(
+              spacing: 12,
+              runSpacing: 12,
+              children: [
+                FilledButton.icon(
+                  onPressed: () => _navigate(1),
+                  icon: const Icon(Icons.add),
+                  label: const Text('Add to Archive'),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: charcoal,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 22,
+                      vertical: 17,
+                    ),
+                  ),
+                ),
+                OutlinedButton.icon(
+                  onPressed: () => _navigate(2),
+                  icon: const Icon(Icons.search),
+                  label: const Text('Explore'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: charcoal,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 22,
+                      vertical: 17,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 50),
+
+            // COLLECTIONS
+
+            _sectionTitle(
+              'Your collections',
+              'A place for everything',
+            ),
+
+            const SizedBox(height: 22),
+
+            GridView(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              gridDelegate:
+                  const SliverGridDelegateWithMaxCrossAxisExtent(
+                maxCrossAxisExtent: 290,
+                mainAxisSpacing: 15,
+                crossAxisSpacing: 15,
+                mainAxisExtent: 145,
+              ),
+              children: [
+                _collectionCard(
+                  '01',
+                  'Memories',
+                  'Moments worth keeping',
+                  Icons.photo_library_outlined,
+                  () => _navigate(1),
+                ),
+                _collectionCard(
+                  '02',
+                  'Notes',
+                  'Thoughts and ideas',
+                  Icons.edit_note_outlined,
+                  () => _navigate(3),
+                ),
+                _collectionCard(
+                  '03',
+                  'Places',
+                  'Journeys and destinations',
+                  Icons.map_outlined,
+                  null,
+                ),
+                _collectionCard(
+                  '04',
+                  'Interests',
+                  'Everything that inspires you',
+                  Icons.bookmark_border,
+                  null,
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 50),
+
+            // RECENT MEMORIES
+
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                _sectionTitle(
+                  'Recently added',
+                  'Your latest memories',
+                ),
+                TextButton(
+                  onPressed: () => _navigate(1),
+                  child: const Text(
+                    'View all',
+                    style: TextStyle(color: accent),
+                  ),
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 18),
+
+            if (_isLoading)
+              const Center(
+                child: CircularProgressIndicator(
+                  color: accent,
+                ),
+              )
+            else if (recentMemories.isEmpty)
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(28),
+                decoration: BoxDecoration(
+                  border: Border.all(
+                    color: const Color(0xFFE5DED2),
+                  ),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: const Column(
+                  children: [
+                    Icon(
+                      Icons.auto_stories_outlined,
+                      size: 35,
+                      color: accent,
+                    ),
+                    SizedBox(height: 14),
+                    Text(
+                      'Your story starts here.',
+                      style: TextStyle(
+                        color: charcoal,
+                        fontSize: 19,
                       ),
-          ),
-        ],
+                    ),
+                    SizedBox(height: 8),
+                    Text(
+                      'The things you save will find a home here.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: muted,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
+                ),
+              )
+            else
+              ...recentMemories.map(
+                (memory) => Card(
+                  color: cardColour,
+                  elevation: 0,
+                  margin: const EdgeInsets.only(bottom: 12),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: ListTile(
+                    contentPadding: const EdgeInsets.all(16),
+                    title: Text(
+                      memory.title,
+                      style: const TextStyle(
+                        color: charcoal,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16,
+                      ),
+                    ),
+                    subtitle: Padding(
+                      padding: const EdgeInsets.only(top: 7),
+                      child: Column(
+                        crossAxisAlignment:
+                            CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            memory.description.isEmpty
+                                ? 'A moment worth remembering.'
+                                : memory.description,
+                            style: const TextStyle(
+                              color: muted,
+                              fontSize: 13,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            _formatDate(memory.date),
+                            style: const TextStyle(
+                              color: muted,
+                              fontSize: 11,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    trailing: const Icon(
+                      Icons.arrow_forward_ios,
+                      size: 15,
+                      color: accent,
+                    ),
+                    onTap: () => _navigate(1),
+                  ),
+                ),
+              ),
+
+            const SizedBox(height: 40),
+
+            const Center(
+              child: Text(
+                'ARCHIVE — Your life, kept close.',
+                style: TextStyle(
+                  color: muted,
+                  fontSize: 12,
+                ),
+              ),
+            ),
+
+            const SizedBox(height: 20),
+          ],
+        ),
       ),
+    );
+  }
+
+  Widget _collectionCard(
+    String number,
+    String title,
+    String subtitle,
+    IconData icon,
+    VoidCallback? onTap,
+  ) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(8),
+      child: Container(
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          color: cardColour,
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Icon(
+                  icon,
+                  color: charcoal,
+                  size: 23,
+                ),
+                Text(
+                  number,
+                  style: const TextStyle(
+                    color: muted,
+                    fontSize: 11,
+                  ),
+                ),
+              ],
+            ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 19,
+                    color: charcoal,
+                  ),
+                ),
+                const SizedBox(height: 5),
+                Text(
+                  subtitle,
+                  style: const TextStyle(
+                    fontSize: 11,
+                    color: muted,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _sectionTitle(String title, String subtitle) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: const TextStyle(
+            fontSize: 25,
+            color: charcoal,
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          subtitle,
+          style: const TextStyle(
+            fontSize: 12,
+            color: muted,
+          ),
+        ),
+      ],
     );
   }
 }

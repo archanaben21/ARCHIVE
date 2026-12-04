@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+import '../database/archive_database.dart';
 
 class MemoriesScreen extends StatefulWidget {
   const MemoriesScreen({super.key});
@@ -19,19 +20,166 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
   final TextEditingController _descriptionController =
       TextEditingController();
 
-  final List<Map<String, String>> _memories = [];
+  late final ArchiveDatabase _database;
+
+  List<Memory> _memories = [];
+
+  bool _isLoading = true;
 
   DateTime _selectedDate = DateTime.now();
+
+  @override
+  void initState() {
+    super.initState();
+
+    _database = ArchiveDatabase();
+
+    _loadMemories();
+  }
+
+  Future<void> _loadMemories() async {
+    final memories = await _database.getAllMemories();
+
+    if (!mounted) return;
+
+    setState(() {
+      _memories = memories;
+      _isLoading = false;
+    });
+  }
 
   @override
   void dispose() {
     _titleController.dispose();
     _descriptionController.dispose();
+    _database.close();
     super.dispose();
   }
 
   String formatDate(DateTime date) {
     return '${date.day}/${date.month}/${date.year}';
+  }
+
+  Future<void> _saveMemory(BuildContext dialogContext) async {
+    final title = _titleController.text.trim();
+    final description = _descriptionController.text.trim();
+
+    if (title.isEmpty) return;
+
+    await _database.insertMemory(
+      MemoriesCompanion.insert(
+        title: title,
+        description: description,
+        date: _selectedDate,
+      ),
+    );
+
+    await _loadMemories();
+
+    _titleController.clear();
+    _descriptionController.clear();
+    _selectedDate = DateTime.now();
+
+    if (!dialogContext.mounted) return;
+
+    Navigator.pop(dialogContext);
+  }
+
+  Future<void> _deleteMemory(int id) async {
+    await _database.deleteMemory(id);
+    await _loadMemories();
+  }
+
+  Future<void> _showAddMemoryDialog() async {
+    _titleController.clear();
+    _descriptionController.clear();
+    _selectedDate = DateTime.now();
+
+    await showDialog(
+      context: context,
+      builder: (dialogContext) {
+        return StatefulBuilder(
+          builder: (context, updateDialog) {
+            return AlertDialog(
+              title: const Text('Create a memory'),
+              content: SizedBox(
+                width: 400,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    TextField(
+                      controller: _titleController,
+                      decoration: const InputDecoration(
+                        labelText: 'Memory title',
+                        hintText: 'Give this moment a name',
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    TextField(
+                      controller: _descriptionController,
+                      maxLines: 4,
+                      decoration: const InputDecoration(
+                        labelText: 'Description',
+                        hintText: 'Write about this moment...',
+                        alignLabelWithHint: true,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.calendar_today_outlined,
+                          color: accent,
+                          size: 20,
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: TextButton(
+                            onPressed: () async {
+                              final pickedDate =
+                                  await showDatePicker(
+                                context: dialogContext,
+                                initialDate: _selectedDate,
+                                firstDate: DateTime(2000),
+                                lastDate: DateTime.now(),
+                              );
+
+                              if (pickedDate != null) {
+                                updateDialog(() {
+                                  _selectedDate = pickedDate;
+                                });
+                              }
+                            },
+                            child: Text(
+                              'Select date: ${formatDate(_selectedDate)}',
+                              style: const TextStyle(
+                                color: charcoal,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () {
+                    Navigator.pop(dialogContext);
+                  },
+                  child: const Text('Cancel'),
+                ),
+                ElevatedButton(
+                  onPressed: () => _saveMemory(dialogContext),
+                  child: const Text('Save memory'),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
   }
 
   @override
@@ -75,117 +223,7 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
           const SizedBox(height: 30),
 
           ElevatedButton.icon(
-            onPressed: () {
-              showDialog(
-                context: context,
-                builder: (dialogContext) {
-                  return StatefulBuilder(
-                    builder: (context, updateDialog) {
-                      return AlertDialog(
-                        title: const Text('Create a memory'),
-                        content: SizedBox(
-                          width: 400,
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              TextField(
-                                controller: _titleController,
-                                decoration: const InputDecoration(
-                                  labelText: 'Memory title',
-                                  hintText: 'Give this moment a name',
-                                ),
-                              ),
-                              const SizedBox(height: 16),
-                              TextField(
-                                controller: _descriptionController,
-                                maxLines: 4,
-                                decoration: const InputDecoration(
-                                  labelText: 'Description',
-                                  hintText: 'Write about this moment...',
-                                  alignLabelWithHint: true,
-                                ),
-                              ),
-                              const SizedBox(height: 16),
-                              Row(
-                                children: [
-                                  const Icon(
-                                    Icons.calendar_today_outlined,
-                                    color: accent,
-                                    size: 20,
-                                  ),
-                                  const SizedBox(width: 12),
-                                  Expanded(
-                                    child: TextButton(
-                                      onPressed: () async {
-                                        final pickedDate =
-                                            await showDatePicker(
-                                          context: dialogContext,
-                                          initialDate: _selectedDate,
-                                          firstDate: DateTime(2000),
-                                          lastDate: DateTime.now(),
-                                        );
-
-                                        if (pickedDate != null) {
-                                          updateDialog(() {
-                                            _selectedDate = pickedDate;
-                                          });
-                                        }
-                                      },
-                                      child: Text(
-                                        'Select date: ${formatDate(_selectedDate)}',
-                                        style: const TextStyle(
-                                          color: charcoal,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
-                        ),
-                        actions: [
-                          TextButton(
-                            onPressed: () {
-                              Navigator.pop(dialogContext);
-                            },
-                            child: const Text('Cancel'),
-                          ),
-                          ElevatedButton(
-                            onPressed: () {
-                              final title =
-                                  _titleController.text.trim();
-
-                              final description =
-                                  _descriptionController.text.trim();
-
-                              if (title.isEmpty) {
-                                return;
-                              }
-
-                              setState(() {
-                                _memories.add({
-                                  'title': title,
-                                  'description': description,
-                                  'date': formatDate(_selectedDate),
-                                });
-                              });
-
-                              _titleController.clear();
-                              _descriptionController.clear();
-                              _selectedDate = DateTime.now();
-
-                              Navigator.pop(dialogContext);
-                            },
-                            child: const Text('Save memory'),
-                          ),
-                        ],
-                      );
-                    },
-                  );
-                },
-              );
-            },
+            onPressed: _showAddMemoryDialog,
             icon: const Icon(Icons.add),
             label: const Text('Add a memory'),
             style: ElevatedButton.styleFrom(
@@ -204,97 +242,101 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
           const SizedBox(height: 30),
 
           Expanded(
-            child: _memories.isEmpty
+            child: _isLoading
                 ? const Center(
-                    child: Text(
-                      'Your memories will appear here.',
-                      style: TextStyle(
-                        color: muted,
-                        fontSize: 14,
-                      ),
+                    child: CircularProgressIndicator(
+                      color: accent,
                     ),
                   )
-                : ListView.builder(
-                    itemCount: _memories.length,
-                    itemBuilder: (context, index) {
-                      final memory = _memories[index];
-
-                      return Card(
-                        color: const Color(0xFFECE6DB),
-                        elevation: 0,
-                        margin: const EdgeInsets.only(bottom: 16),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.all(20),
-                          child: Column(
-                            crossAxisAlignment:
-                                CrossAxisAlignment.start,
-                            children: [
-                              
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Expanded(
-                                    child: Text(
-                                      memory['title']!,
-                                      style: const TextStyle(
-                                        fontSize: 18,
-                                        color: charcoal,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                                  ),
-                                  IconButton(
-                                    onPressed: () {
-                                      setState(() {
-                                        _memories.removeAt(index);
-                                      });
-                                    },
-                                    icon: const Icon(
-                                      Icons.delete_outline,
-                                      color: muted,
-                                    ),
-                                    tooltip: 'Delete memory',
-                                  ),
-                                ],
-                              ),
-
-                              const SizedBox(height: 8),
-                              Text(
-                                memory['description']!.isEmpty
-                                    ? 'A moment worth remembering.'
-                                    : memory['description']!,
-                                style: const TextStyle(
-                                  fontSize: 14,
-                                  color: muted,
-                                ),
-                              ),
-                              const SizedBox(height: 12),
-                              Row(
-                                children: [
-                                  const Icon(
-                                    Icons.calendar_today_outlined,
-                                    size: 14,
-                                    color: muted,
-                                  ),
-                                  const SizedBox(width: 6),
-                                  Text(
-                                    memory['date']!,
-                                    style: const TextStyle(
-                                      fontSize: 12,
-                                      color: muted,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
+                : _memories.isEmpty
+                    ? const Center(
+                        child: Text(
+                          'Your memories will appear here.',
+                          style: TextStyle(
+                            color: muted,
+                            fontSize: 14,
                           ),
                         ),
-                      );
-                    },
-                  ),
+                      )
+                    : ListView.builder(
+                        itemCount: _memories.length,
+                        itemBuilder: (context, index) {
+                          final memory = _memories[index];
+
+                          return Card(
+                            color: const Color(0xFFECE6DB),
+                            elevation: 0,
+                            margin: const EdgeInsets.only(
+                              bottom: 16,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.all(20),
+                              child: Column(
+                                crossAxisAlignment:
+                                    CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Expanded(
+                                        child: Text(
+                                          memory.title,
+                                          style: const TextStyle(
+                                            fontSize: 18,
+                                            color: charcoal,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        ),
+                                      ),
+                                      IconButton(
+                                        onPressed: () =>
+                                            _deleteMemory(memory.id),
+                                        icon: const Icon(
+                                          Icons.delete_outline,
+                                          color: muted,
+                                        ),
+                                        tooltip: 'Delete memory',
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    memory.description.isEmpty
+                                        ? 'A moment worth remembering.'
+                                        : memory.description,
+                                    style: const TextStyle(
+                                      fontSize: 14,
+                                      color: muted,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 12),
+                                  Row(
+                                    children: [
+                                      const Icon(
+                                        Icons.calendar_today_outlined,
+                                        size: 14,
+                                        color: muted,
+                                      ),
+                                      const SizedBox(width: 6),
+                                      Text(
+                                        formatDate(memory.date),
+                                        style: const TextStyle(
+                                          fontSize: 12,
+                                          color: muted,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        },
+                      ),
           ),
         ],
       ),

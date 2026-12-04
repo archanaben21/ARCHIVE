@@ -119,3 +119,15 @@ ARCHIVE — Day 4 checklist
 - [x] Ran flutter analyze.
 - [x] Staged all changes.
 - [x] Committed to Git.
+
+ARCHIVE — Day 5: Under 10 Checklist 🤎
+9 achievements
+1. [x] Converted Memories screen to StatefulWidget.
+2. [x] Added the Add Memory button.
+3. [x] Built the memory creation dialog.
+4. [x] Added title and description fields.
+5. [x] Implemented memory saving.
+6. [x] Created memory cards.
+7. [x] Added date selection and display.
+8. [x] Implemented memory deletion.
+9. [x] Tested the feature in Chrome and ran Flutter analysis.

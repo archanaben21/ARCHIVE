@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+import 'package:drift/drift.dart' show Value;
 import '../database/archive_database.dart';
 
 class MemoriesScreen extends StatefulWidget {
@@ -31,9 +32,7 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
   @override
   void initState() {
     super.initState();
-
     _database = ArchiveDatabase();
-
     _loadMemories();
   }
 
@@ -60,6 +59,8 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
     return '${date.day}/${date.month}/${date.year}';
   }
 
+  // ADD MEMORY
+
   Future<void> _saveMemory(BuildContext dialogContext) async {
     final title = _titleController.text.trim();
     final description = _descriptionController.text.trim();
@@ -85,10 +86,45 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
     Navigator.pop(dialogContext);
   }
 
+  // EDIT MEMORY
+
+  Future<void> _editMemory(
+    BuildContext dialogContext,
+    Memory memory,
+  ) async {
+    final title = _titleController.text.trim();
+    final description = _descriptionController.text.trim();
+
+    if (title.isEmpty) return;
+
+    await _database.updateMemory(
+      memory.id,
+      MemoriesCompanion(
+        title: Value(title),
+        description: Value(description),
+        date: Value(_selectedDate),
+      ),
+    );
+
+    await _loadMemories();
+
+    _titleController.clear();
+    _descriptionController.clear();
+    _selectedDate = DateTime.now();
+
+    if (!dialogContext.mounted) return;
+
+    Navigator.pop(dialogContext);
+  }
+
+  // DELETE MEMORY
+
   Future<void> _deleteMemory(int id) async {
     await _database.deleteMemory(id);
     await _loadMemories();
   }
+
+  // ADD MEMORY DIALOG
 
   Future<void> _showAddMemoryDialog() async {
     _titleController.clear();
@@ -136,8 +172,7 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
                         Expanded(
                           child: TextButton(
                             onPressed: () async {
-                              final pickedDate =
-                                  await showDatePicker(
+                              final pickedDate = await showDatePicker(
                                 context: dialogContext,
                                 initialDate: _selectedDate,
                                 firstDate: DateTime(2000),
@@ -152,9 +187,7 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
                             },
                             child: Text(
                               'Select date: ${formatDate(_selectedDate)}',
-                              style: const TextStyle(
-                                color: charcoal,
-                              ),
+                              style: const TextStyle(color: charcoal),
                             ),
                           ),
                         ),
@@ -181,6 +214,101 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
       },
     );
   }
+
+  // EDIT MEMORY DIALOG
+
+  Future<void> _showEditMemoryDialog(Memory memory) async {
+    _titleController.text = memory.title;
+    _descriptionController.text = memory.description;
+    _selectedDate = memory.date;
+
+    await showDialog(
+      context: context,
+      builder: (dialogContext) {
+        return StatefulBuilder(
+          builder: (context, updateDialog) {
+            return AlertDialog(
+              title: const Text('Edit memory'),
+              content: SizedBox(
+                width: 400,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    TextField(
+                      controller: _titleController,
+                      decoration: const InputDecoration(
+                        labelText: 'Memory title',
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    TextField(
+                      controller: _descriptionController,
+                      maxLines: 4,
+                      decoration: const InputDecoration(
+                        labelText: 'Description',
+                        alignLabelWithHint: true,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.calendar_today_outlined,
+                          color: accent,
+                          size: 20,
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: TextButton(
+                            onPressed: () async {
+                              final pickedDate = await showDatePicker(
+                                context: dialogContext,
+                                initialDate: _selectedDate,
+                                firstDate: DateTime(2000),
+                                lastDate: DateTime.now(),
+                              );
+
+                              if (pickedDate != null) {
+                                updateDialog(() {
+                                  _selectedDate = pickedDate;
+                                });
+                              }
+                            },
+                            child: Text(
+                              'Select date: ${formatDate(_selectedDate)}',
+                              style: const TextStyle(color: charcoal),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () {
+                    Navigator.pop(dialogContext);
+                  },
+                  child: const Text('Cancel'),
+                ),
+                ElevatedButton(
+                  onPressed: () => _editMemory(dialogContext, memory),
+                  child: const Text('Update memory'),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+
+    _titleController.clear();
+    _descriptionController.clear();
+    _selectedDate = DateTime.now();
+  }
+
+  // MAIN UI
 
   @override
   Widget build(BuildContext context) {
@@ -279,8 +407,6 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
                                     CrossAxisAlignment.start,
                                 children: [
                                   Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
                                     children: [
                                       Expanded(
                                         child: Text(
@@ -291,6 +417,15 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
                                             fontWeight: FontWeight.bold,
                                           ),
                                         ),
+                                      ),
+                                      IconButton(
+                                        onPressed: () =>
+                                            _showEditMemoryDialog(memory),
+                                        icon: const Icon(
+                                          Icons.edit_outlined,
+                                          color: accent,
+                                        ),
+                                        tooltip: 'Edit memory',
                                       ),
                                       IconButton(
                                         onPressed: () =>

@@ -72,7 +72,6 @@ class _ArchiveHomeState extends State<ArchiveHome> {
                       });
                     },
                   ),
-
                 Expanded(
                   child: _buildSelectedContent(isWide),
                 ),
@@ -341,55 +340,69 @@ class _ArchiveHomeState extends State<ArchiveHome> {
           itemBuilder: (context, index) {
             final item = collections[index];
 
-            return Container(
-              padding: const EdgeInsets.all(22),
-              decoration: BoxDecoration(
-                color: card,
-                borderRadius: BorderRadius.circular(5),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Icon(
-                        item.$4,
-                        color: charcoal,
-                        size: 23,
-                      ),
-                      Text(
-                        item.$1,
-                        style: const TextStyle(
-                          color: muted,
-                          fontSize: 11,
-                        ),
-                      ),
-                    ],
-                  ),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        item.$2,
-                        style: const TextStyle(
-                          fontSize: 20,
+            return InkWell(
+              onTap: () {
+                if (index == 0) {
+                  setState(() {
+                    _selectedIndex = 1;
+                  });
+                } else if (index == 1) {
+                  setState(() {
+                    _selectedIndex = 3;
+                  });
+                }
+              },
+              borderRadius: BorderRadius.circular(5),
+              child: Container(
+                padding: const EdgeInsets.all(22),
+                decoration: BoxDecoration(
+                  color: card,
+                  borderRadius: BorderRadius.circular(5),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Icon(
+                          item.$4,
                           color: charcoal,
+                          size: 23,
                         ),
-                      ),
-                      const SizedBox(height: 5),
-                      Text(
-                        item.$3,
-                        style: const TextStyle(
-                          fontFamily: 'sans-serif',
-                          fontSize: 11,
-                          color: muted,
+                        Text(
+                          item.$1,
+                          style: const TextStyle(
+                            color: muted,
+                            fontSize: 11,
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
-                ],
+                      ],
+                    ),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          item.$2,
+                          style: const TextStyle(
+                            fontSize: 20,
+                            color: charcoal,
+                          ),
+                        ),
+                        const SizedBox(height: 5),
+                        Text(
+                          item.$3,
+                          style: const TextStyle(
+                            fontFamily: 'sans-serif',
+                            fontSize: 11,
+                            color: muted,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             );
           },

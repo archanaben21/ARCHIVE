@@ -31,6 +31,11 @@ class ArchiveDatabase extends _$ArchiveDatabase {
         .go()
         .then((rowsDeleted) => rowsDeleted > 0);
   }
+  Future<bool> updateMemory(int id, MemoriesCompanion memory) {
+    return (update(memories)..where((m) => m.id.equals(id)))
+        .write(memory)
+        .then((rowsUpdated) => rowsUpdated > 0);
+  }
 }
 
 LazyDatabase _openConnection() {

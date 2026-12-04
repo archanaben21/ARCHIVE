@@ -1,6 +1,9 @@
 
 import 'package:flutter/material.dart';
 
+import 'auth/auth_service.dart';
+import 'screens/login_screen.dart';
+import 'screens/setup_pin_screen.dart';
 import 'screens/memories_screen.dart';
 import 'screens/collections_screen.dart';
 import 'screens/notes_screen.dart';
@@ -8,6 +11,7 @@ import 'screens/settings_screen.dart';
 import 'screens/home_screen.dart';
 
 void main() {
+  WidgetsFlutterBinding.ensureInitialized();
   runApp(const ArchiveApp());
 }
 
@@ -30,7 +34,154 @@ class ArchiveApp extends StatelessWidget {
         ),
         fontFamily: 'Georgia',
       ),
-      home: const ArchiveHome(),
+      home: const AuthGate(),
+    );
+  }
+}
+
+// --------------------------------------------------
+// AUTHENTICATION GATE
+// --------------------------------------------------
+
+class AuthGate extends StatefulWidget {
+  const AuthGate({super.key});
+
+  @override
+  State<AuthGate> createState() => _AuthGateState();
+}
+
+class _AuthGateState extends State<AuthGate>
+    with WidgetsBindingObserver {
+  bool _isLoading = true;
+  bool _needsSetup = false;
+  bool _isAuthenticated = false;
+  String? _errorMessage;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _checkAuthentication();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  // Lock when the app enters the background.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.hidden ||
+        state == AppLifecycleState.paused ||
+        state == AppLifecycleState.detached) {
+      _lockApp();
+    }
+  }
+
+  Future<void> _checkAuthentication() async {
+    try {
+      final hasPin = await AuthService.instance.hasPin();
+
+      if (!mounted) return;
+
+      setState(() {
+        _needsSetup = !hasPin;
+        _isAuthenticated = false;
+        _isLoading = false;
+        _errorMessage = null;
+      });
+    } catch (_) {
+      if (!mounted) return;
+
+      setState(() {
+        _isLoading = false;
+        _errorMessage =
+            'ARCHIVE could not access secure storage on this device.';
+      });
+    }
+  }
+
+  void _completeSetup() {
+    setState(() {
+      _needsSetup = false;
+      _isAuthenticated = true;
+    });
+  }
+
+  void _completeLogin() {
+    setState(() {
+      _isAuthenticated = true;
+    });
+  }
+
+  void _lockApp() {
+    if (!_isAuthenticated || !mounted) return;
+
+    setState(() {
+      _isAuthenticated = false;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_isLoading) {
+      return const Scaffold(
+        backgroundColor: Color(0xFFF7F4EE),
+        body: Center(
+          child: CircularProgressIndicator(
+            color: Color(0xFFAA9275),
+          ),
+        ),
+      );
+    }
+
+    if (_errorMessage != null) {
+      return Scaffold(
+        backgroundColor: const Color(0xFFF7F4EE),
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(30),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.lock_outline,
+                  size: 45,
+                  color: Color(0xFFAA9275),
+                ),
+                const SizedBox(height: 20),
+                Text(
+                  _errorMessage!,
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 20),
+                ElevatedButton(
+                  onPressed: _checkAuthentication,
+                  child: const Text('Try again'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    if (_isAuthenticated) {
+      return ArchiveHome(
+        onLock: _lockApp,
+      );
+    }
+
+    if (_needsSetup) {
+      return SetupPinScreen(
+        onComplete: _completeSetup,
+      );
+    }
+
+    return LoginScreen(
+      onAuthenticated: _completeLogin,
     );
   }
 }
@@ -40,7 +191,12 @@ class ArchiveApp extends StatelessWidget {
 // --------------------------------------------------
 
 class ArchiveHome extends StatefulWidget {
-  const ArchiveHome({super.key});
+  final VoidCallback onLock;
+
+  const ArchiveHome({
+    super.key,
+    required this.onLock,
+  });
 
   @override
   State<ArchiveHome> createState() => _ArchiveHomeState();
@@ -141,7 +297,9 @@ class _ArchiveHomeState extends State<ArchiveHome> {
         return const NotesScreen();
 
       case 5:
-        return const SettingsScreen();
+        return SettingsScreen(
+          onLock: widget.onLock,
+        );
 
       default:
         return const Center(

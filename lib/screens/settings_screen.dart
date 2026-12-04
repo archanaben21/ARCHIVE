@@ -1,11 +1,18 @@
+
 import 'package:flutter/material.dart';
 
 class SettingsScreen extends StatelessWidget {
-  const SettingsScreen({super.key});
+  final VoidCallback onLock;
+
+  const SettingsScreen({
+    super.key,
+    required this.onLock,
+  });
 
   static const charcoal = Color(0xFF33332F);
   static const muted = Color(0xFF858078);
   static const card = Color(0xFFECE6DB);
+  static const accent = Color(0xFFAA9275);
 
   @override
   Widget build(BuildContext context) {
@@ -53,6 +60,57 @@ class SettingsScreen extends StatelessWidget {
             Icons.lock_outline,
             'Privacy',
             'Your memories, your privacy',
+          ),
+
+          // MANUAL APP LOCK
+          Container(
+            width: double.infinity,
+            margin: const EdgeInsets.only(bottom: 14),
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: card,
+              borderRadius: BorderRadius.circular(5),
+            ),
+            child: Row(
+              children: [
+                const Icon(
+                  Icons.lock_person_outlined,
+                  size: 25,
+                  color: charcoal,
+                ),
+                const SizedBox(width: 18),
+                const Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Lock ARCHIVE',
+                        style: TextStyle(
+                          fontSize: 17,
+                          color: charcoal,
+                        ),
+                      ),
+                      SizedBox(height: 5),
+                      Text(
+                        'Require your PIN to open your collection again',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: muted,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                IconButton(
+                  tooltip: 'Lock ARCHIVE',
+                  onPressed: onLock,
+                  icon: const Icon(
+                    Icons.lock_outline,
+                    color: accent,
+                  ),
+                ),
+              ],
+            ),
           ),
 
           _buildSettingItem(

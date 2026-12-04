@@ -143,3 +143,15 @@ Completed
 - [x] Implemented saving memories to the database.
 - [x] Tested persistence after closing and reopening the app.
 - [x] Confirmed previously saved memories remain available.
+
+ARCHIVE — Day 7 Checklist
+9/9 completed
+- [x] 1. Cleaned up main.dart.
+- [x] 2. Removed unused dashboard methods.
+- [x] 3. Fixed dashboard navigation.
+- [x] 4. Tested adding memories.
+- [x] 5. Tested editing memories.
+- [x] 6. Tested deleting memories.
+- [x] 7. Verified SQLite persistence after reopening.
+- [x] 8. Tested Home, Memories, Collections, Notes and Settings.
+- [x] 9. Committed and pushed changes to GitHub (485176a).

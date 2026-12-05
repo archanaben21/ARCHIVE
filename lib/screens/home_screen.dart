@@ -306,7 +306,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
                 OutlinedButton.icon(
-                  onPressed: () => _navigate(2),
+                  onPressed: () => _navigate(4),
                   icon: const Icon(Icons.search),
                   label: const Text('Explore'),
                   style: OutlinedButton.styleFrom(

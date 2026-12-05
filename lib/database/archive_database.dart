@@ -76,6 +76,72 @@ class ArchiveDatabase extends _$ArchiveDatabase {
         },
       );
 
+  // SEARCH OPERATIONS
+
+  Future<List<Memory>> searchMemories(String query) {
+    final trimmedQuery = query.trim();
+
+    if (trimmedQuery.isEmpty) {
+      return Future.value([]);
+    }
+
+    final searchTerm = '%$trimmedQuery%';
+
+    return (select(memories)
+          ..where(
+            (memory) =>
+                memory.title.like(searchTerm) |
+                memory.description.like(searchTerm),
+          )
+          ..orderBy([
+            (memory) => OrderingTerm.desc(memory.date),
+          ]))
+        .get();
+  }
+
+  Future<List<Note>> searchNotes(String query) {
+    final trimmedQuery = query.trim();
+
+    if (trimmedQuery.isEmpty) {
+      return Future.value([]);
+    }
+
+    final searchTerm = '%$trimmedQuery%';
+
+    return (select(notes)
+          ..where(
+            (note) =>
+                note.title.like(searchTerm) |
+                note.content.like(searchTerm),
+          )
+          ..orderBy([
+            (note) => OrderingTerm.desc(note.updatedAt),
+          ]))
+        .get();
+  }
+
+  Future<List<Place>> searchPlaces(String query) {
+    final trimmedQuery = query.trim();
+
+    if (trimmedQuery.isEmpty) {
+      return Future.value([]);
+    }
+
+    final searchTerm = '%$trimmedQuery%';
+
+    return (select(places)
+          ..where(
+            (place) =>
+                place.name.like(searchTerm) |
+                place.description.like(searchTerm) |
+                place.address.like(searchTerm),
+          )
+          ..orderBy([
+            (place) => OrderingTerm.desc(place.createdAt),
+          ]))
+        .get();
+  }
+
   // MEMORY OPERATIONS
 
   Future<int> insertMemory(MemoriesCompanion memory) {

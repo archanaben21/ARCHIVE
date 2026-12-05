@@ -10,7 +10,12 @@ import 'package:path_provider/path_provider.dart';
 import '../database/archive_database.dart';
 
 class MemoriesScreen extends StatefulWidget {
-  const MemoriesScreen({super.key});
+  const MemoriesScreen({
+    super.key,
+    this.initialMemoryId,
+  });
+
+  final int? initialMemoryId;
 
   @override
   State<MemoriesScreen> createState() => _MemoriesScreenState();
@@ -742,6 +747,128 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
     );
   }
 
+  // FULL-SCREEN MEMORY VIEW WHEN OPENED FROM SEARCH
+
+  Widget _buildSearchMemoryDetail(Memory memory) {
+    final placeName = _getPlaceName(memory.placeId);
+    final photoCount = (_photos[memory.id] ?? []).length;
+
+    return Scaffold(
+      backgroundColor: backgroundColor,
+      appBar: AppBar(
+        backgroundColor: backgroundColor,
+        foregroundColor: charcoal,
+        elevation: 0,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          tooltip: 'Back to Search',
+          onPressed: () => Navigator.pop(context),
+        ),
+        title: const Text(
+          'Memory',
+          style: TextStyle(
+            fontFamily: 'Georgia',
+            color: charcoal,
+            fontWeight: FontWeight.w400,
+          ),
+        ),
+      ),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 850),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(28),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  memory.title,
+                  style: const TextStyle(
+                    fontFamily: 'Georgia',
+                    fontSize: 30,
+                    color: charcoal,
+                    fontWeight: FontWeight.w400,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  memory.description.isEmpty
+                      ? 'A moment worth remembering.'
+                      : memory.description,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    height: 1.8,
+                    color: charcoal,
+                  ),
+                ),
+                const SizedBox(height: 22),
+                Text(
+                  'DATE: ${formatDate(memory.date)}',
+                  style: const TextStyle(
+                    fontSize: 11,
+                    color: muted,
+                    letterSpacing: 0.8,
+                  ),
+                ),
+                if (placeName != null) ...[
+                  const SizedBox(height: 10),
+                  Text(
+                    'PLACE: $placeName',
+                    style: const TextStyle(
+                      fontSize: 11,
+                      color: muted,
+                      letterSpacing: 0.8,
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 30),
+                Text(
+                  'PHOTOS ($photoCount)',
+                  style: const TextStyle(
+                    fontSize: 11,
+                    letterSpacing: 1.5,
+                    color: accent,
+                  ),
+                ),
+                _buildPhotoGallery(memory),
+                const SizedBox(height: 20),
+                OutlinedButton.icon(
+                  onPressed: _isPickingPhotos
+                      ? null
+                      : () => _pickAndAttachPhotos(memory.id),
+                  icon: const Icon(Icons.add_photo_alternate_outlined),
+                  label: const Text('Add photos'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: accent,
+                    side: const BorderSide(color: accent),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 18,
+                      vertical: 14,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                ElevatedButton.icon(
+                  onPressed: () => _showEditMemoryDialog(memory),
+                  icon: const Icon(Icons.edit_outlined),
+                  label: const Text('Edit memory'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: accent,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 22,
+                      vertical: 15,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   // MEMORY CARD
 
   Widget _buildMemoryCard(Memory memory) {
@@ -879,6 +1006,43 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.initialMemoryId != null) {
+      if (_isLoading) {
+        return const Scaffold(
+          backgroundColor: backgroundColor,
+          body: Center(
+            child: CircularProgressIndicator(color: accent),
+          ),
+        );
+      }
+
+      final selectedMemories = _memories.where(
+        (memory) => memory.id == widget.initialMemoryId,
+      );
+
+      if (selectedMemories.isEmpty) {
+        return Scaffold(
+          backgroundColor: backgroundColor,
+          appBar: AppBar(
+            backgroundColor: backgroundColor,
+            foregroundColor: charcoal,
+            title: const Text(
+              'Memory not found',
+              style: TextStyle(color: charcoal),
+            ),
+          ),
+          body: const Center(
+            child: Text(
+              'This memory could not be found.',
+              style: TextStyle(color: muted),
+            ),
+          ),
+        );
+      }
+
+      return _buildSearchMemoryDetail(selectedMemories.first);
+    }
+
     return Container(
       color: backgroundColor,
       child: Padding(

@@ -4,7 +4,12 @@ import 'package:flutter/material.dart';
 import '../database/archive_database.dart';
 
 class NotesScreen extends StatefulWidget {
-  const NotesScreen({super.key});
+  final int? initialNoteId;
+
+  const NotesScreen({
+    super.key,
+    this.initialNoteId,
+  });
 
   @override
   State<NotesScreen> createState() => _NotesScreenState();
@@ -28,6 +33,7 @@ class _NotesScreenState extends State<NotesScreen> {
   List<Note> _notes = [];
 
   bool _isLoading = true;
+  bool _hasOpenedInitialNote = false;
   String? _errorMessage;
 
   @override
@@ -51,6 +57,23 @@ class _NotesScreenState extends State<NotesScreen> {
         _isLoading = false;
         _errorMessage = null;
       });
+
+      if (widget.initialNoteId != null &&
+          !_hasOpenedInitialNote) {
+        final selectedNotes = notes.where(
+          (note) => note.id == widget.initialNoteId,
+        );
+
+        if (selectedNotes.isNotEmpty) {
+          _hasOpenedInitialNote = true;
+
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) {
+              _showEditNoteDialog(selectedNotes.first);
+            }
+          });
+        }
+      }
     } catch (error) {
       if (!mounted) return;
 

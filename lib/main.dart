@@ -7,6 +7,7 @@ import 'screens/setup_pin_screen.dart';
 import 'screens/memories_screen.dart';
 import 'screens/collections_screen.dart';
 import 'screens/notes_screen.dart';
+import 'screens/search_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/home_screen.dart';
 
@@ -70,7 +71,6 @@ class _AuthGateState extends State<AuthGate>
     super.dispose();
   }
 
-  // Lock when the app enters the background.
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.hidden ||
@@ -169,20 +169,14 @@ class _AuthGateState extends State<AuthGate>
     }
 
     if (_isAuthenticated) {
-      return ArchiveHome(
-        onLock: _lockApp,
-      );
+      return ArchiveHome(onLock: _lockApp);
     }
 
     if (_needsSetup) {
-      return SetupPinScreen(
-        onComplete: _completeSetup,
-      );
+      return SetupPinScreen(onComplete: _completeSetup);
     }
 
-    return LoginScreen(
-      onAuthenticated: _completeLogin,
-    );
+    return LoginScreen(onAuthenticated: _completeLogin);
   }
 }
 
@@ -233,14 +227,12 @@ class _ArchiveHomeState extends State<ArchiveHome> {
           bottomNavigationBar: isWide
               ? null
               : NavigationBar(
-                  selectedIndex: _selectedIndex == 5
-                      ? 4
-                      : (_selectedIndex <= 3 ? _selectedIndex : 0),
+                  selectedIndex: _selectedIndex,
                   backgroundColor: const Color(0xFFF7F4EE),
                   indicatorColor: const Color(0xFFECE6DB),
                   onDestinationSelected: (index) {
                     setState(() {
-                      _selectedIndex = index == 4 ? 5 : index;
+                      _selectedIndex = index;
                     });
                   },
                   destinations: const [
@@ -260,6 +252,10 @@ class _ArchiveHomeState extends State<ArchiveHome> {
                     NavigationDestination(
                       icon: Icon(Icons.edit_note_outlined),
                       label: 'Notes',
+                    ),
+                    NavigationDestination(
+                      icon: Icon(Icons.search),
+                      label: 'Search',
                     ),
                     NavigationDestination(
                       icon: Icon(Icons.settings_outlined),
@@ -296,15 +292,16 @@ class _ArchiveHomeState extends State<ArchiveHome> {
       case 3:
         return const NotesScreen();
 
+      case 4:
+        return const SearchScreen();
+
       case 5:
         return SettingsScreen(
           onLock: widget.onLock,
         );
 
       default:
-        return const Center(
-          child: Text('Search is coming soon.'),
-        );
+        return const HomeScreen();
     }
   }
 }

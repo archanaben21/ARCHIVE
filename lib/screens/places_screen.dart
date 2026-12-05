@@ -9,7 +9,12 @@ import 'package:path_provider/path_provider.dart';
 import '../database/archive_database.dart';
 
 class PlacesScreen extends StatefulWidget {
-  const PlacesScreen({super.key});
+  const PlacesScreen({
+    super.key,
+    this.initialPlaceId,
+  });
+
+  final int? initialPlaceId;
 
   @override
   State<PlacesScreen> createState() => _PlacesScreenState();
@@ -29,6 +34,7 @@ class _PlacesScreenState extends State<PlacesScreen> {
 
   bool _isLoading = true;
   bool _isPickingPhotos = false;
+  bool _hasOpenedInitialPlace = false;
 
   @override
   void initState() {
@@ -62,6 +68,23 @@ class _PlacesScreenState extends State<PlacesScreen> {
           ..addAll(covers);
         _isLoading = false;
       });
+
+      if (widget.initialPlaceId != null &&
+          !_hasOpenedInitialPlace) {
+        final selectedPlaces = places
+            .where((place) => place.id == widget.initialPlaceId)
+            .toList();
+
+        if (selectedPlaces.isNotEmpty) {
+          _hasOpenedInitialPlace = true;
+
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) {
+              _showPlaceDetails(selectedPlaces.first);
+            }
+          });
+        }
+      }
     } catch (error) {
       if (!mounted) return;
 
@@ -960,7 +983,6 @@ class _PlacesScreenState extends State<PlacesScreen> {
                       ),
                       const SizedBox(height: 22),
 
-                      // CONNECTED MEMORIES
                       _buildPlaceMemories(memories),
 
                       const SizedBox(height: 22),

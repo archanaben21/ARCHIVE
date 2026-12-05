@@ -259,3 +259,108 @@ Reset day
 [ ] Run Flutter analysis
 [ ] Launch and test on Windows
 [ ] Commit and push to GitHub
+
+Day 14 — Memory Photos & Gallery
+Completed
+ 5 December 2026
+Day 14 progress
+
+12/12
+
+
+
+Create Memory Photos database table
+
+Add photo storage for memories
+
+Support uploading multiple photos to a memory
+
+Display photo thumbnails in the memory gallery
+
+Open photos in full-size preview
+
+Delete individual photos
+
+Set a cover photo for each memory
+
+Display a cover photo indicator
+
+Save photo and cover-photo information in the database
+
+Verify photos persist after restarting ARCHIVE
+
+Run Flutter analyze
+
+Launch and test on Windows
+
+
+Day 15 — Settings & Privacy
+Completed
+Day 15 progress
+
+12/12
+
+
+
+Create Settings screen
+
+Add Profile settings
+
+Add Appearance settings
+
+Add Light appearance option
+
+Add Notifications settings
+
+Add Privacy settings
+
+Add Data & Storage section
+
+Add About section
+
+Add Lock action
+
+Apply ARCHIVE colours and typography
+
+Run Flutter analyze
+
+Launch and test on Windows
+
+
+Day 16 — Search & Discover Memories
+Completed
+Day 16 progress
+
+15/15
+
+
+
+Add database search for memories
+
+Add database search for notes
+
+Add database search for places
+
+Create dedicated Search screen
+
+Add live search input
+
+Group results by Memories, Notes and Places
+
+Add search result cards
+
+Connect Explore quick action to Search
+
+Implement result preview card
+
+Implement full-screen memory view
+
+Add Back navigation
+
+Apply ARCHIVE styling to search screens
+
+Run Flutter analyze
+
+Launch and test on Windows
+
+Verify the three-step search experience

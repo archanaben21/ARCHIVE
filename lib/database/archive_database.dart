@@ -1,3 +1,4 @@
+
 import 'dart:io';
 
 import 'package:drift/drift.dart';
@@ -9,6 +10,7 @@ import 'memories_table.dart';
 import 'memory_photos_table.dart';
 import 'collections_table.dart';
 import 'collection_memories_table.dart';
+import 'notes_table.dart';
 
 part 'archive_database.g.dart';
 
@@ -18,13 +20,14 @@ part 'archive_database.g.dart';
     MemoryPhotos,
     Collections,
     CollectionMemories,
+    Notes,
   ],
 )
 class ArchiveDatabase extends _$ArchiveDatabase {
   ArchiveDatabase() : super(_openConnection());
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -39,6 +42,10 @@ class ArchiveDatabase extends _$ArchiveDatabase {
           if (from < 3) {
             await m.createTable(collections);
             await m.createTable(collectionMemories);
+          }
+
+          if (from < 4) {
+            await m.createTable(notes);
           }
         },
       );
@@ -221,6 +228,49 @@ class ArchiveDatabase extends _$ArchiveDatabase {
       );
 
     return await query.map((row) => row.read(count) ?? 0).getSingle();
+  }
+
+  // NOTES OPERATIONS
+
+  Future<int> insertNote({
+    required String title,
+    required String content,
+  }) {
+    return into(notes).insert(
+      NotesCompanion.insert(
+        title: title,
+        content: content,
+      ),
+    );
+  }
+
+  Future<List<Note>> getAllNotes() {
+    return (select(notes)
+          ..orderBy([
+            (note) => OrderingTerm.desc(note.updatedAt),
+          ]))
+        .get();
+  }
+
+  Future<bool> updateNote(
+    int id, {
+    required String title,
+    required String content,
+  }) {
+    return (update(notes)..where((note) => note.id.equals(id)))
+        .write(
+      NotesCompanion(
+        title: Value(title),
+        content: Value(content),
+        updatedAt: Value(DateTime.now()),
+      ),
+    ).then((rowsUpdated) => rowsUpdated > 0);
+  }
+
+  Future<bool> deleteNote(int id) {
+    return (delete(notes)..where((note) => note.id.equals(id)))
+        .go()
+        .then((rowsDeleted) => rowsDeleted > 0);
   }
 }
 

@@ -180,23 +180,22 @@ Completed
 - [x] Delete individual photos.
 - [x] Delete associated photos when deleting a memory.
 
-Day 10 progress
-7/14
+ARCHIVE — Day 10 Checklist
+Collections & Navigation | 5 December 2026
 
-
-
-50% completed
-[x] Create collections database table
-[x] Create collection–memory relationship table
-[x] Update Drift database to schema version 3
-[x] Generate database code with build_runner
-[x] Run Flutter analysis
-[x] Create the Collections screen
-[x] Display Memories, Notes, Places and Interests cards
-[ ] Make all four collection cards clickable
-[ ] Connect Memories and Notes to their existing screens
-[ ] Create Places and Interests pages
-[ ] Test collection navigation
-[ ] Test creating, editing and deleting collections
-[ ] Test adding and removing memories from collections
-[ ] Verify existing memories remain intact
+Completed
+ 14/14 tasks
+- [x] Create collections database table
+- [x] Create collection–memory relationship table
+- [x] Update Drift database to schema version 3
+- [x] Generate database code with build_runner
+- [x] Run Flutter analysis
+- [x] Create Collections screen
+- [x] Display Memories, Notes, Places and Interests cards
+- [x] Make all four cards clickable
+- [x] Connect Memories and Notes to existing screens
+- [x] Create Places page
+- [x] Create Interests page
+- [x] Test collection navigation
+- [x] Test collection CRUD and memory relationships
+- [x] Verify existing memories remain intact

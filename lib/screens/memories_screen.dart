@@ -1,3 +1,4 @@
+
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -20,10 +21,11 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
   static const muted = Color(0xFF858078);
   static const accent = Color(0xFFAA9275);
   static const cardColor = Color(0xFFECE6DB);
+  static const backgroundColor = Color(0xFFF7F4EE);
 
   final TextEditingController _titleController = TextEditingController();
-
-  final TextEditingController _descriptionController = TextEditingController();
+  final TextEditingController _descriptionController =
+      TextEditingController();
 
   late final ArchiveDatabase _database;
 
@@ -51,7 +53,8 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
     final Map<int, List<MemoryPhoto>> loadedPhotos = {};
 
     for (final memory in memories) {
-      loadedPhotos[memory.id] = await _database.getPhotosForMemory(memory.id);
+      loadedPhotos[memory.id] =
+          await _database.getPhotosForMemory(memory.id);
     }
 
     if (!mounted) return;
@@ -122,7 +125,10 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
 
   // EDIT MEMORY
 
-  Future<void> _editMemory(BuildContext dialogContext, Memory memory) async {
+  Future<void> _editMemory(
+    BuildContext dialogContext,
+    Memory memory,
+  ) async {
     final title = _titleController.text.trim();
     final description = _descriptionController.text.trim();
 
@@ -175,7 +181,8 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
     });
 
     try {
-      final selectedFiles = await FilePicker.pickFiles(type: FileType.image);
+      final selectedFiles =
+          await FilePicker.pickFiles(type: FileType.image);
 
       if (selectedFiles.isEmpty) return;
 
@@ -189,13 +196,14 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
         final fileName =
             '${DateTime.now().microsecondsSinceEpoch}_${selectedFile.name.hashCode}$extension';
 
-        final destinationPath = p.join(photosDirectory.path, fileName);
+        final destinationPath =
+            p.join(photosDirectory.path, fileName);
 
         final destinationFile = File(destinationPath);
-
         final sourcePath = selectedFile.path;
 
-        if (sourcePath != null && await File(sourcePath).exists()) {
+        if (sourcePath != null &&
+            await File(sourcePath).exists()) {
           await File(sourcePath).copy(destinationPath);
         } else {
           final bytes = await selectedFile.readAsBytes();
@@ -222,9 +230,11 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
     } catch (error) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Could not add photos: $error')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Could not add photos: $error'),
+        ),
+      );
     } finally {
       if (mounted) {
         setState(() {
@@ -295,7 +305,8 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
                         Expanded(
                           child: TextButton(
                             onPressed: () async {
-                              final pickedDate = await showDatePicker(
+                              final pickedDate =
+                                  await showDatePicker(
                                 context: dialogContext,
                                 initialDate: _selectedDate,
                                 firstDate: DateTime(2000),
@@ -310,7 +321,9 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
                             },
                             child: Text(
                               'Select date: ${formatDate(_selectedDate)}',
-                              style: const TextStyle(color: charcoal),
+                              style: const TextStyle(
+                                color: charcoal,
+                              ),
                             ),
                           ),
                         ),
@@ -384,7 +397,8 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
                         Expanded(
                           child: TextButton(
                             onPressed: () async {
-                              final pickedDate = await showDatePicker(
+                              final pickedDate =
+                                  await showDatePicker(
                                 context: dialogContext,
                                 initialDate: _selectedDate,
                                 firstDate: DateTime(2000),
@@ -399,7 +413,9 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
                             },
                             child: Text(
                               'Select date: ${formatDate(_selectedDate)}',
-                              style: const TextStyle(color: charcoal),
+                              style: const TextStyle(
+                                color: charcoal,
+                              ),
                             ),
                           ),
                         ),
@@ -416,7 +432,8 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
                   child: const Text('Cancel'),
                 ),
                 ElevatedButton(
-                  onPressed: () => _editMemory(dialogContext, memory),
+                  onPressed: () =>
+                      _editMemory(dialogContext, memory),
                   child: const Text('Update memory'),
                 ),
               ],
@@ -480,7 +497,11 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
                     onTap: () => _deletePhoto(photo),
                     child: const Padding(
                       padding: EdgeInsets.all(5),
-                      child: Icon(Icons.close, size: 15, color: Colors.white),
+                      child: Icon(
+                        Icons.close,
+                        size: 15,
+                        color: Colors.white,
+                      ),
                     ),
                   ),
                 ),
@@ -501,7 +522,9 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
       color: cardColor,
       elevation: 0,
       margin: const EdgeInsets.only(bottom: 16),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(8),
+      ),
       child: Padding(
         padding: const EdgeInsets.all(20),
         child: Column(
@@ -521,12 +544,18 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
                 ),
                 IconButton(
                   onPressed: () => _showEditMemoryDialog(memory),
-                  icon: const Icon(Icons.edit_outlined, color: accent),
+                  icon: const Icon(
+                    Icons.edit_outlined,
+                    color: accent,
+                  ),
                   tooltip: 'Edit memory',
                 ),
                 IconButton(
                   onPressed: () => _deleteMemory(memory.id),
-                  icon: const Icon(Icons.delete_outline, color: muted),
+                  icon: const Icon(
+                    Icons.delete_outline,
+                    color: muted,
+                  ),
                   tooltip: 'Delete memory',
                 ),
               ],
@@ -536,7 +565,10 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
               memory.description.isEmpty
                   ? 'A moment worth remembering.'
                   : memory.description,
-              style: const TextStyle(fontSize: 14, color: muted),
+              style: const TextStyle(
+                fontSize: 14,
+                color: muted,
+              ),
             ),
             const SizedBox(height: 12),
             Row(
@@ -549,7 +581,10 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
                 const SizedBox(width: 6),
                 Text(
                   formatDate(memory.date),
-                  style: const TextStyle(fontSize: 12, color: muted),
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: muted,
+                  ),
                 ),
                 const SizedBox(width: 18),
                 const Icon(
@@ -560,7 +595,10 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
                 const SizedBox(width: 5),
                 Text(
                   '$photoCount photos',
-                  style: const TextStyle(fontSize: 12, color: muted),
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: muted,
+                  ),
                 ),
               ],
             ),
@@ -570,7 +608,10 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
               onPressed: _isPickingPhotos
                   ? null
                   : () => _pickAndAttachPhotos(memory.id),
-              icon: const Icon(Icons.add_photo_alternate_outlined, size: 18),
+              icon: const Icon(
+                Icons.add_photo_alternate_outlined,
+                size: 18,
+              ),
               label: const Text('Add photos'),
               style: OutlinedButton.styleFrom(
                 foregroundColor: accent,
@@ -587,63 +628,90 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(32),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            'Memories',
-            style: TextStyle(fontSize: 34, color: charcoal),
-          ),
-          const SizedBox(height: 10),
-          const Text(
-            'The moments you want to remember.',
-            style: TextStyle(fontSize: 14, color: muted),
-          ),
-          const SizedBox(height: 30),
-          const Text(
-            'Your memories live here.',
-            style: TextStyle(fontSize: 20, color: charcoal),
-          ),
-          const SizedBox(height: 8),
-          const Text(
-            'A little space for your favourite moments.',
-            style: TextStyle(fontSize: 13, color: muted),
-          ),
-          const SizedBox(height: 30),
-          ElevatedButton.icon(
-            onPressed: _showAddMemoryDialog,
-            icon: const Icon(Icons.add),
-            label: const Text('Add a memory'),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: accent,
-              foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 16),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(6),
+    return Container(
+      color: backgroundColor,
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Memories',
+              style: TextStyle(
+                fontSize: 34,
+                color: charcoal,
               ),
             ),
-          ),
-          const SizedBox(height: 30),
-          Expanded(
-            child: _isLoading
-                ? const Center(child: CircularProgressIndicator(color: accent))
-                : _memories.isEmpty
-                ? const Center(
-                    child: Text(
-                      'Your memories will appear here.',
-                      style: TextStyle(color: muted, fontSize: 14),
-                    ),
-                  )
-                : ListView.builder(
-                    itemCount: _memories.length,
-                    itemBuilder: (context, index) {
-                      return _buildMemoryCard(_memories[index]);
-                    },
-                  ),
-          ),
-        ],
+            const SizedBox(height: 10),
+            const Text(
+              'The moments you want to remember.',
+              style: TextStyle(
+                fontSize: 14,
+                color: muted,
+              ),
+            ),
+            const SizedBox(height: 30),
+            const Text(
+              'Your memories live here.',
+              style: TextStyle(
+                fontSize: 20,
+                color: charcoal,
+              ),
+            ),
+            const SizedBox(height: 8),
+            const Text(
+              'A little space for your favourite moments.',
+              style: TextStyle(
+                fontSize: 13,
+                color: muted,
+              ),
+            ),
+            const SizedBox(height: 30),
+            ElevatedButton.icon(
+              onPressed: _showAddMemoryDialog,
+              icon: const Icon(Icons.add),
+              label: const Text('Add a memory'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: accent,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 22,
+                  vertical: 16,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(6),
+                ),
+              ),
+            ),
+            const SizedBox(height: 30),
+            Expanded(
+              child: _isLoading
+                  ? const Center(
+                      child: CircularProgressIndicator(
+                        color: accent,
+                      ),
+                    )
+                  : _memories.isEmpty
+                      ? const Center(
+                          child: Text(
+                            'Your memories will appear here.',
+                            style: TextStyle(
+                              color: muted,
+                              fontSize: 14,
+                            ),
+                          ),
+                        )
+                      : ListView.builder(
+                          itemCount: _memories.length,
+                          itemBuilder: (context, index) {
+                            return _buildMemoryCard(
+                              _memories[index],
+                            );
+                          },
+                        ),
+            ),
+          ],
+        ),
       ),
     );
   }

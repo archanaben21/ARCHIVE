@@ -1,6 +1,10 @@
 
 import 'package:flutter/material.dart';
+
 import '../database/archive_database.dart';
+import 'collections_screen.dart';
+import 'memories_screen.dart';
+import 'notes_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   final ValueChanged<int>? onNavigate;
@@ -50,6 +54,8 @@ class _HomeScreenState extends State<HomeScreen> {
         _isLoading = false;
       });
     } catch (error) {
+      debugPrint('ARCHIVE: Error loading memories: $error');
+
       if (!mounted) return;
 
       setState(() {
@@ -64,6 +70,71 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _navigate(int index) {
     widget.onNavigate?.call(index);
+  }
+
+  // OPEN MEMORIES AND NOTES WITH BACK NAVIGATION
+
+  void _openDetailPage(String title) {
+    debugPrint('ARCHIVE: Opening $title from Home');
+
+    late Widget page;
+
+    switch (title) {
+      case 'Memories':
+        page = const MemoriesScreen();
+        break;
+
+      case 'Notes':
+        page = const NotesScreen();
+        break;
+
+      default:
+        return;
+    }
+
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (context) => CollectionDetailPage(
+          title: title,
+          child: page,
+        ),
+      ),
+    );
+  }
+
+  // OPEN PLACES AND INTERESTS
+
+  void _openCollectionPage(String title) {
+    debugPrint('ARCHIVE: Opening $title from Home');
+
+    late Widget page;
+
+    switch (title) {
+      case 'Places':
+        page = const SimpleCollectionPage(
+          title: 'Places',
+          subtitle: 'Journeys and destinations',
+          icon: Icons.map_outlined,
+        );
+        break;
+
+      case 'Interests':
+        page = const SimpleCollectionPage(
+          title: 'Interests',
+          subtitle: 'Everything that inspires you',
+          icon: Icons.bookmark_border,
+        );
+        break;
+
+      default:
+        return;
+    }
+
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => page,
+      ),
+    );
   }
 
   @override
@@ -276,28 +347,28 @@ class _HomeScreenState extends State<HomeScreen> {
                   'Memories',
                   'Moments worth keeping',
                   Icons.photo_library_outlined,
-                  () => _navigate(1),
+                  () => _openDetailPage('Memories'),
                 ),
                 _collectionCard(
                   '02',
                   'Notes',
                   'Thoughts and ideas',
                   Icons.edit_note_outlined,
-                  () => _navigate(3),
+                  () => _openDetailPage('Notes'),
                 ),
                 _collectionCard(
                   '03',
                   'Places',
                   'Journeys and destinations',
                   Icons.map_outlined,
-                  null,
+                  () => _openCollectionPage('Places'),
                 ),
                 _collectionCard(
                   '04',
                   'Interests',
                   'Everything that inspires you',
                   Icons.bookmark_border,
-                  null,
+                  () => _openCollectionPage('Interests'),
                 ),
               ],
             ),
@@ -314,7 +385,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   'Your latest memories',
                 ),
                 TextButton(
-                  onPressed: () => _navigate(1),
+                  onPressed: () => _openDetailPage('Memories'),
                   child: const Text(
                     'View all',
                     style: TextStyle(color: accent),
@@ -418,7 +489,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       size: 15,
                       color: accent,
                     ),
-                    onTap: () => _navigate(1),
+                    onTap: () => _openDetailPage('Memories'),
                   ),
                 ),
               ),

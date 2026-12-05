@@ -1,4 +1,3 @@
-
 import 'dart:io';
 
 import 'package:drift/drift.dart';
@@ -8,15 +7,24 @@ import 'package:path/path.dart' as p;
 
 import 'memories_table.dart';
 import 'memory_photos_table.dart';
+import 'collections_table.dart';
+import 'collection_memories_table.dart';
 
 part 'archive_database.g.dart';
 
-@DriftDatabase(tables: [Memories, MemoryPhotos])
+@DriftDatabase(
+  tables: [
+    Memories,
+    MemoryPhotos,
+    Collections,
+    CollectionMemories,
+  ],
+)
 class ArchiveDatabase extends _$ArchiveDatabase {
   ArchiveDatabase() : super(_openConnection());
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -26,6 +34,11 @@ class ArchiveDatabase extends _$ArchiveDatabase {
         onUpgrade: (Migrator m, int from, int to) async {
           if (from < 2) {
             await m.createTable(memoryPhotos);
+          }
+
+          if (from < 3) {
+            await m.createTable(collections);
+            await m.createTable(collectionMemories);
           }
         },
       );
@@ -51,6 +64,10 @@ class ArchiveDatabase extends _$ArchiveDatabase {
 
   Future<bool> deleteMemory(int id) async {
     return transaction(() async {
+      await (delete(collectionMemories)
+            ..where((item) => item.memoryId.equals(id)))
+          .go();
+
       await (delete(memoryPhotos)
             ..where((photo) => photo.memoryId.equals(id)))
           .go();
@@ -80,7 +97,9 @@ class ArchiveDatabase extends _$ArchiveDatabase {
   Future<List<MemoryPhoto>> getPhotosForMemory(int memoryId) {
     return (select(memoryPhotos)
           ..where((photo) => photo.memoryId.equals(memoryId))
-          ..orderBy([(photo) => OrderingTerm.desc(photo.addedAt)]))
+          ..orderBy([
+            (photo) => OrderingTerm.desc(photo.addedAt),
+          ]))
         .get();
   }
 
@@ -89,6 +108,119 @@ class ArchiveDatabase extends _$ArchiveDatabase {
           ..where((photo) => photo.id.equals(photoId)))
         .go()
         .then((rowsDeleted) => rowsDeleted > 0);
+  }
+
+  // COLLECTION OPERATIONS
+
+  Future<int> insertCollection({
+    required String name,
+    required String description,
+  }) {
+    return into(collections).insert(
+      CollectionsCompanion.insert(
+        name: name,
+        description: description,
+      ),
+    );
+  }
+
+  Future<List<Collection>> getAllCollections() {
+    return (select(collections)
+          ..orderBy([
+            (collection) =>
+                OrderingTerm.desc(collection.createdAt),
+          ]))
+        .get();
+  }
+
+  Future<bool> updateCollection(
+    int id, {
+    required String name,
+    required String description,
+  }) {
+    return (update(collections)
+          ..where((collection) => collection.id.equals(id)))
+        .write(
+      CollectionsCompanion(
+        name: Value(name),
+        description: Value(description),
+      ),
+    ).then((rowsUpdated) => rowsUpdated > 0);
+  }
+
+  Future<bool> deleteCollection(int id) async {
+    return transaction(() async {
+      await (delete(collectionMemories)
+            ..where((item) => item.collectionId.equals(id)))
+          .go();
+
+      final rowsDeleted = await (delete(collections)
+            ..where((collection) => collection.id.equals(id)))
+          .go();
+
+      return rowsDeleted > 0;
+    });
+  }
+
+  // COLLECTION-MEMORY OPERATIONS
+
+  Future<void> addMemoryToCollection({
+    required int collectionId,
+    required int memoryId,
+  }) async {
+    await into(collectionMemories).insert(
+      CollectionMemoriesCompanion.insert(
+        collectionId: collectionId,
+        memoryId: memoryId,
+      ),
+      mode: InsertMode.insertOrIgnore,
+    );
+  }
+
+  Future<void> removeMemoryFromCollection({
+    required int collectionId,
+    required int memoryId,
+  }) async {
+    await (delete(collectionMemories)
+          ..where(
+            (item) =>
+                item.collectionId.equals(collectionId) &
+                item.memoryId.equals(memoryId),
+          ))
+        .go();
+  }
+
+  Future<List<Memory>> getMemoriesForCollection(
+    int collectionId,
+  ) async {
+    final query = select(memories).join([
+      innerJoin(
+        collectionMemories,
+        collectionMemories.memoryId.equalsExp(memories.id),
+      ),
+    ])
+      ..where(
+        collectionMemories.collectionId.equals(collectionId),
+      )
+      ..orderBy([
+        OrderingTerm.desc(memories.date),
+      ]);
+
+    final rows = await query.get();
+
+    return rows.map((row) => row.readTable(memories)).toList();
+  }
+
+  Future<int> getCollectionMemoryCount(int collectionId) async {
+    final count = countAll();
+
+    final query = selectOnly(collectionMemories)
+      ..addColumns([count])
+      ..where(
+        collectionMemories.collectionId.equals(collectionId),
+      );
+
+    return await query.map((row) => row.read(count) ?? 0).getSingle();
   }
 }
 

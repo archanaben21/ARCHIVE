@@ -1,7 +1,6 @@
 
 import 'package:drift/drift.dart';
 
-import 'memories_table.dart';
 
 class MemoryPhotos extends Table {
   IntColumn get id => integer().autoIncrement()();

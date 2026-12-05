@@ -155,3 +155,48 @@ ARCHIVE — Day 7 Checklist
 - [x] 7. Verified SQLite persistence after reopening.
 - [x] 8. Tested Home, Memories, Collections, Notes and Settings.
 - [x] 9. Committed and pushed changes to GitHub (485176a).
+
+Day 8 — Authentication and app security
+Completed
+ 8/8
+- [x] Add secure storage and cryptography dependencies.
+- [x] Create six-digit PIN setup.
+- [x] Confirm PIN during setup.
+- [x] Store PIN verifier securely.
+- [x] Implement PIN login.
+- [x] Lock ARCHIVE when manually requested.
+- [x] Lock ARCHIVE when the app is minimized or backgrounded.
+- [x] Test setup, login, manual locking and automatic locking.
+Day 9 — Photo attachments and gallery
+Completed
+ 7/7
+- [x] Add photo selection dependency.
+- [x] Create the memory photos database table.
+- [x] Upgrade the Drift database to schema version 2.
+- [x] Select multiple photos from the computer.
+- [x] Copy photos into ARCHIVE's private storage.
+- [x] Display photo previews inside memories.
+- [x] Persist photos after restarting the app.
+- [x] Delete individual photos.
+- [x] Delete associated photos when deleting a memory.
+
+Day 10 progress
+7/14
+
+
+
+50% completed
+[x] Create collections database table
+[x] Create collection–memory relationship table
+[x] Update Drift database to schema version 3
+[x] Generate database code with build_runner
+[x] Run Flutter analysis
+[x] Create the Collections screen
+[x] Display Memories, Notes, Places and Interests cards
+[ ] Make all four collection cards clickable
+[ ] Connect Memories and Notes to their existing screens
+[ ] Create Places and Interests pages
+[ ] Test collection navigation
+[ ] Test creating, editing and deleting collections
+[ ] Test adding and removing memories from collections
+[ ] Verify existing memories remain intact

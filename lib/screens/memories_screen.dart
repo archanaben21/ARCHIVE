@@ -107,7 +107,7 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
     }
 
     return DropdownButtonFormField<int?>(
-      value: _selectedPlaceId,
+      initialValue: _selectedPlaceId,
       isExpanded: true,
       decoration: const InputDecoration(
         labelText: 'Associated place',
@@ -218,109 +218,6 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
     Navigator.pop(dialogContext);
   }
 
-  // DELETE MEMORY AND ITS PHOTO FILES
-
-  Future<void> _deleteMemory(int id) async {
-    final photos = _photos[id] ?? [];
-
-    for (final photo in photos) {
-      final file = File(photo.filePath);
-
-      if (await file.exists()) {
-        await file.delete();
-      }
-    }
-
-    await _database.deleteMemory(id);
-    await _loadMemories();
-  }
-
-  // PICK AND SAVE PHOTOS
-
-  Future<void> _pickAndAttachPhotos(int memoryId) async {
-    if (_isPickingPhotos) return;
-
-    setState(() {
-      _isPickingPhotos = true;
-    });
-
-    try {
-      final selectedFiles =
-          await FilePicker.pickFiles(type: FileType.image);
-
-      if (selectedFiles.isEmpty) return;
-
-      final photosDirectory = await _getPhotosDirectory();
-
-      for (final selectedFile in selectedFiles) {
-        final extension = p.extension(selectedFile.name).isEmpty
-            ? '.jpg'
-            : p.extension(selectedFile.name);
-
-        final fileName =
-            '${DateTime.now().microsecondsSinceEpoch}_${selectedFile.name.hashCode}$extension';
-
-        final destinationPath =
-            p.join(photosDirectory.path, fileName);
-
-        final destinationFile = File(destinationPath);
-        final sourcePath = selectedFile.path;
-
-        if (sourcePath != null &&
-            await File(sourcePath).exists()) {
-          await File(sourcePath).copy(destinationPath);
-        } else {
-          final bytes = await selectedFile.readAsBytes();
-          await destinationFile.writeAsBytes(bytes);
-        }
-
-        await _database.insertPhoto(
-          memoryId: memoryId,
-          filePath: destinationPath,
-        );
-      }
-
-      await _loadMemories();
-
-      if (!mounted) return;
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            '${selectedFiles.length} photo(s) added to your memory.',
-          ),
-        ),
-      );
-    } catch (error) {
-      if (!mounted) return;
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Could not add photos: $error'),
-        ),
-      );
-    } finally {
-      if (mounted) {
-        setState(() {
-          _isPickingPhotos = false;
-        });
-      }
-    }
-  }
-
-  // DELETE INDIVIDUAL PHOTO
-
-  Future<void> _deletePhoto(MemoryPhoto photo) async {
-    final file = File(photo.filePath);
-
-    if (await file.exists()) {
-      await file.delete();
-    }
-
-    await _database.deletePhotoRecord(photo.id);
-    await _loadMemories();
-  }
-
   // ADD MEMORY DIALOG
 
   Future<void> _showAddMemoryDialog() async {
@@ -362,40 +259,24 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
                       const SizedBox(height: 16),
                       _buildPlaceSelector(updateDialog),
                       const SizedBox(height: 16),
-                      Row(
-                        children: [
-                          const Icon(
-                            Icons.calendar_today_outlined,
-                            color: accent,
-                            size: 20,
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: TextButton(
-                              onPressed: () async {
-                                final pickedDate =
-                                    await showDatePicker(
-                                  context: dialogContext,
-                                  initialDate: _selectedDate,
-                                  firstDate: DateTime(2000),
-                                  lastDate: DateTime.now(),
-                                );
+                      TextButton(
+                        onPressed: () async {
+                          final pickedDate = await showDatePicker(
+                            context: dialogContext,
+                            initialDate: _selectedDate,
+                            firstDate: DateTime(2000),
+                            lastDate: DateTime.now(),
+                          );
 
-                                if (pickedDate != null) {
-                                  updateDialog(() {
-                                    _selectedDate = pickedDate;
-                                  });
-                                }
-                              },
-                              child: Text(
-                                'Select date: ${formatDate(_selectedDate)}',
-                                style: const TextStyle(
-                                  color: charcoal,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
+                          if (pickedDate != null) {
+                            updateDialog(() {
+                              _selectedDate = pickedDate;
+                            });
+                          }
+                        },
+                        child: Text(
+                          'Select date: ${formatDate(_selectedDate)}',
+                        ),
                       ),
                     ],
                   ),
@@ -403,9 +284,7 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
               ),
               actions: [
                 TextButton(
-                  onPressed: () {
-                    Navigator.pop(dialogContext);
-                  },
+                  onPressed: () => Navigator.pop(dialogContext),
                   child: const Text('Cancel'),
                 ),
                 ElevatedButton(
@@ -459,40 +338,24 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
                       const SizedBox(height: 16),
                       _buildPlaceSelector(updateDialog),
                       const SizedBox(height: 16),
-                      Row(
-                        children: [
-                          const Icon(
-                            Icons.calendar_today_outlined,
-                            color: accent,
-                            size: 20,
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: TextButton(
-                              onPressed: () async {
-                                final pickedDate =
-                                    await showDatePicker(
-                                  context: dialogContext,
-                                  initialDate: _selectedDate,
-                                  firstDate: DateTime(2000),
-                                  lastDate: DateTime.now(),
-                                );
+                      TextButton(
+                        onPressed: () async {
+                          final pickedDate = await showDatePicker(
+                            context: dialogContext,
+                            initialDate: _selectedDate,
+                            firstDate: DateTime(2000),
+                            lastDate: DateTime.now(),
+                          );
 
-                                if (pickedDate != null) {
-                                  updateDialog(() {
-                                    _selectedDate = pickedDate;
-                                  });
-                                }
-                              },
-                              child: Text(
-                                'Select date: ${formatDate(_selectedDate)}',
-                                style: const TextStyle(
-                                  color: charcoal,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
+                          if (pickedDate != null) {
+                            updateDialog(() {
+                              _selectedDate = pickedDate;
+                            });
+                          }
+                        },
+                        child: Text(
+                          'Select date: ${formatDate(_selectedDate)}',
+                        ),
                       ),
                     ],
                   ),
@@ -500,9 +363,7 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
               ),
               actions: [
                 TextButton(
-                  onPressed: () {
-                    Navigator.pop(dialogContext);
-                  },
+                  onPressed: () => Navigator.pop(dialogContext),
                   child: const Text('Cancel'),
                 ),
                 ElevatedButton(
@@ -523,10 +384,240 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
     _selectedPlaceId = null;
   }
 
+  // DELETE MEMORY AND ITS PHOTO FILES
+
+  Future<void> _deleteMemory(int id) async {
+    final photos = _photos[id] ?? [];
+
+    for (final photo in photos) {
+      final file = File(photo.filePath);
+
+      if (await file.exists()) {
+        await file.delete();
+      }
+    }
+
+    await _database.deleteMemory(id);
+    await _loadMemories();
+  }
+
+  // PICK AND SAVE PHOTOS
+
+  Future<void> _pickAndAttachPhotos(int memoryId) async {
+    if (_isPickingPhotos) return;
+
+    setState(() {
+      _isPickingPhotos = true;
+    });
+
+    try {
+      final selectedFiles =
+          await FilePicker.pickFiles(type: FileType.image);
+
+      if (selectedFiles.isEmpty) return;
+
+      final photosDirectory = await _getPhotosDirectory();
+
+      final existingCover =
+          await _database.getCoverPhotoForMemory(memoryId);
+
+      bool shouldSetCover = existingCover == null;
+
+      for (final selectedFile in selectedFiles) {
+        final extension = p.extension(selectedFile.name).isEmpty
+            ? '.jpg'
+            : p.extension(selectedFile.name);
+
+        final fileName =
+            '${DateTime.now().microsecondsSinceEpoch}_${selectedFile.name.hashCode}$extension';
+
+        final destinationPath =
+            p.join(photosDirectory.path, fileName);
+
+        final destinationFile = File(destinationPath);
+        final sourcePath = selectedFile.path;
+
+        if (sourcePath != null &&
+            await File(sourcePath).exists()) {
+          await File(sourcePath).copy(destinationPath);
+        } else {
+          final bytes = await selectedFile.readAsBytes();
+          await destinationFile.writeAsBytes(bytes);
+        }
+
+        await _database.insertPhoto(
+          memoryId: memoryId,
+          filePath: destinationPath,
+          isCover: shouldSetCover,
+        );
+
+        shouldSetCover = false;
+      }
+
+      await _loadMemories();
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            '${selectedFiles.length} photo(s) added to your memory.',
+          ),
+        ),
+      );
+    } catch (error) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Could not add photos: $error'),
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isPickingPhotos = false;
+        });
+      }
+    }
+  }
+
+  // SET MEMORY COVER PHOTO
+
+  Future<void> _setMemoryCoverPhoto(MemoryPhoto photo) async {
+    final success = await _database.setMemoryCoverPhoto(
+      memoryId: photo.memoryId,
+      photoId: photo.id,
+    );
+
+    if (!success || !mounted) return;
+
+    await _loadMemories();
+
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Memory cover photo updated.'),
+      ),
+    );
+  }
+
+  // DELETE INDIVIDUAL PHOTO
+
+  Future<void> _deletePhoto(MemoryPhoto photo) async {
+    final file = File(photo.filePath);
+
+    if (await file.exists()) {
+      await file.delete();
+    }
+
+    await _database.deletePhotoRecord(photo.id);
+
+    if (photo.isCover) {
+      final remainingPhotos =
+          await _database.getPhotosForMemory(photo.memoryId);
+
+      if (remainingPhotos.isNotEmpty) {
+        await _database.setMemoryCoverPhoto(
+          memoryId: photo.memoryId,
+          photoId: remainingPhotos.first.id,
+        );
+      }
+    }
+
+    await _loadMemories();
+  }
+
+  // FULL-SIZE PHOTO PREVIEW
+
+  Future<void> _showPhotoPreview(
+    Memory memory,
+    MemoryPhoto photo,
+  ) async {
+    await showDialog(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          backgroundColor: backgroundColor,
+          title: Text(
+            memory.title,
+            style: const TextStyle(
+              color: charcoal,
+              fontWeight: FontWeight.w400,
+            ),
+          ),
+          content: SizedBox(
+            width: MediaQuery.of(dialogContext).size.width * 0.7,
+            height: MediaQuery.of(dialogContext).size.height * 0.55,
+            child: InteractiveViewer(
+              minScale: 0.5,
+              maxScale: 4,
+              child: Image.file(
+                File(photo.filePath),
+                fit: BoxFit.contain,
+                errorBuilder: (context, error, stackTrace) {
+                  return const Center(
+                    child: Icon(
+                      Icons.broken_image_outlined,
+                      size: 60,
+                      color: muted,
+                    ),
+                  );
+                },
+              ),
+            ),
+          ),
+          actions: [
+            TextButton.icon(
+              onPressed: () async {
+                Navigator.pop(dialogContext);
+                await _deletePhoto(photo);
+              },
+              icon: const Icon(Icons.delete_outline),
+              label: const Text('Delete photo'),
+              style: TextButton.styleFrom(
+                foregroundColor: muted,
+              ),
+            ),
+            if (!photo.isCover)
+              ElevatedButton.icon(
+                onPressed: () async {
+                  Navigator.pop(dialogContext);
+                  await _setMemoryCoverPhoto(photo);
+                },
+                icon: const Icon(Icons.star_outline),
+                label: const Text('Set as cover'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: accent,
+                  foregroundColor: Colors.white,
+                ),
+              )
+            else
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 12),
+                child: Text(
+                  'Current cover photo',
+                  style: TextStyle(
+                    color: accent,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('Close'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   // PHOTO GALLERY
 
-  Widget _buildPhotoGallery(int memoryId) {
-    final photos = _photos[memoryId] ?? [];
+  Widget _buildPhotoGallery(Memory memory) {
+    final photos = _photos[memory.id] ?? [];
 
     if (photos.isEmpty) {
       return const SizedBox.shrink();
@@ -535,50 +626,113 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
     return Padding(
       padding: const EdgeInsets.only(top: 16),
       child: Wrap(
-        spacing: 10,
-        runSpacing: 10,
+        spacing: 12,
+        runSpacing: 12,
         children: photos.map((photo) {
-          return Stack(
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: Image.file(
-                  File(photo.filePath),
-                  width: 130,
-                  height: 110,
-                  fit: BoxFit.cover,
-                  errorBuilder: (context, error, stackTrace) {
-                    return Container(
-                      width: 130,
-                      height: 110,
-                      color: Colors.white54,
-                      alignment: Alignment.center,
-                      child: const Icon(
-                        Icons.broken_image_outlined,
-                        color: muted,
-                      ),
-                    );
-                  },
-                ),
-              ),
-              Positioned(
-                top: 4,
-                right: 4,
-                child: Material(
-                  color: Colors.black54,
-                  shape: const CircleBorder(),
-                  child: InkWell(
-                    customBorder: const CircleBorder(),
-                    onTap: () => _deletePhoto(photo),
-                    child: const Padding(
-                      padding: EdgeInsets.all(5),
-                      child: Icon(
-                        Icons.close,
-                        size: 15,
-                        color: Colors.white,
+              Stack(
+                children: [
+                  GestureDetector(
+                    onTap: () => _showPhotoPreview(memory, photo),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: Image.file(
+                        File(photo.filePath),
+                        width: 145,
+                        height: 115,
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) {
+                          return Container(
+                            width: 145,
+                            height: 115,
+                            color: Colors.white54,
+                            alignment: Alignment.center,
+                            child: const Icon(
+                              Icons.broken_image_outlined,
+                              color: muted,
+                            ),
+                          );
+                        },
                       ),
                     ),
                   ),
+                  if (photo.isCover)
+                    Positioned(
+                      left: 5,
+                      top: 5,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: accent,
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                        child: const Text(
+                          'COVER',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 9,
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: 0.7,
+                          ),
+                        ),
+                      ),
+                    ),
+                  Positioned(
+                    top: 4,
+                    right: 4,
+                    child: Material(
+                      color: Colors.black54,
+                      shape: const CircleBorder(),
+                      child: InkWell(
+                        customBorder: const CircleBorder(),
+                        onTap: () => _deletePhoto(photo),
+                        child: const Padding(
+                          padding: EdgeInsets.all(5),
+                          child: Icon(
+                            Icons.close,
+                            size: 15,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  if (!photo.isCover)
+                    Positioned(
+                      bottom: 4,
+                      right: 4,
+                      child: Material(
+                        color: Colors.black54,
+                        shape: const CircleBorder(),
+                        child: InkWell(
+                          customBorder: const CircleBorder(),
+                          onTap: () => _setMemoryCoverPhoto(photo),
+                          child: const Padding(
+                            padding: EdgeInsets.all(6),
+                            child: Icon(
+                              Icons.star_outline,
+                              size: 17,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 5),
+              Text(
+                photo.isCover ? 'Cover photo' : 'Tap to view',
+                style: TextStyle(
+                  fontSize: 11,
+                  color: photo.isCover ? accent : muted,
+                  fontWeight:
+                      photo.isCover ? FontWeight.w600 : FontWeight.w400,
                 ),
               ),
             ],
@@ -699,7 +853,7 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
                 ),
               ],
             ),
-            _buildPhotoGallery(memory.id),
+            _buildPhotoGallery(memory),
             const SizedBox(height: 12),
             OutlinedButton.icon(
               onPressed: _isPickingPhotos

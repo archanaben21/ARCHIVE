@@ -33,7 +33,7 @@ class ArchiveDatabase extends _$ArchiveDatabase {
   ArchiveDatabase() : super(_openConnection());
 
   @override
-  int get schemaVersion => 8;
+  int get schemaVersion => 9;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -68,6 +68,10 @@ class ArchiveDatabase extends _$ArchiveDatabase {
 
           if (from < 8) {
             await m.createTable(interests);
+          }
+
+          if (from < 9) {
+            await m.addColumn(memoryPhotos, memoryPhotos.isCover);
           }
         },
       );
@@ -125,13 +129,27 @@ class ArchiveDatabase extends _$ArchiveDatabase {
   Future<int> insertPhoto({
     required int memoryId,
     required String filePath,
-  }) {
-    return into(memoryPhotos).insert(
-      MemoryPhotosCompanion.insert(
-        memoryId: memoryId,
-        filePath: filePath,
-      ),
-    );
+    bool isCover = false,
+  }) async {
+    return transaction(() async {
+      if (isCover) {
+        await (update(memoryPhotos)
+              ..where((photo) => photo.memoryId.equals(memoryId)))
+            .write(
+          const MemoryPhotosCompanion(
+            isCover: Value(false),
+          ),
+        );
+      }
+
+      return into(memoryPhotos).insert(
+        MemoryPhotosCompanion.insert(
+          memoryId: memoryId,
+          filePath: filePath,
+          isCover: Value(isCover),
+        ),
+      );
+    });
   }
 
   Future<List<MemoryPhoto>> getPhotosForMemory(int memoryId) {
@@ -141,6 +159,52 @@ class ArchiveDatabase extends _$ArchiveDatabase {
             (photo) => OrderingTerm.desc(photo.addedAt),
           ]))
         .get();
+  }
+
+  Future<MemoryPhoto?> getCoverPhotoForMemory(int memoryId) {
+    return (select(memoryPhotos)
+          ..where(
+            (photo) =>
+                photo.memoryId.equals(memoryId) &
+                photo.isCover.equals(true),
+          )
+          ..limit(1))
+        .getSingleOrNull();
+  }
+
+  Future<bool> setMemoryCoverPhoto({
+    required int memoryId,
+    required int photoId,
+  }) async {
+    return transaction(() async {
+      final selectedPhoto = await (select(memoryPhotos)
+            ..where(
+              (photo) =>
+                  photo.id.equals(photoId) &
+                  photo.memoryId.equals(memoryId),
+            ))
+          .getSingleOrNull();
+
+      if (selectedPhoto == null) return false;
+
+      await (update(memoryPhotos)
+            ..where((photo) => photo.memoryId.equals(memoryId)))
+          .write(
+        const MemoryPhotosCompanion(
+          isCover: Value(false),
+        ),
+      );
+
+      await (update(memoryPhotos)
+            ..where((photo) => photo.id.equals(photoId)))
+          .write(
+        const MemoryPhotosCompanion(
+          isCover: Value(true),
+        ),
+      );
+
+      return true;
+    });
   }
 
   Future<bool> deletePhotoRecord(int photoId) {

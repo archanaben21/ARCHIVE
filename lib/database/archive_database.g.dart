@@ -391,6 +391,21 @@ class $MemoryPhotosTable extends MemoryPhotos
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _isCoverMeta = const VerificationMeta(
+    'isCover',
+  );
+  @override
+  late final GeneratedColumn<bool> isCover = GeneratedColumn<bool>(
+    'is_cover',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_cover" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   static const VerificationMeta _addedAtMeta = const VerificationMeta(
     'addedAt',
   );
@@ -404,7 +419,13 @@ class $MemoryPhotosTable extends MemoryPhotos
     defaultValue: currentDateAndTime,
   );
   @override
-  List<GeneratedColumn> get $columns => [id, memoryId, filePath, addedAt];
+  List<GeneratedColumn> get $columns => [
+    id,
+    memoryId,
+    filePath,
+    isCover,
+    addedAt,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -436,6 +457,12 @@ class $MemoryPhotosTable extends MemoryPhotos
     } else if (isInserting) {
       context.missing(_filePathMeta);
     }
+    if (data.containsKey('is_cover')) {
+      context.handle(
+        _isCoverMeta,
+        isCover.isAcceptableOrUnknown(data['is_cover']!, _isCoverMeta),
+      );
+    }
     if (data.containsKey('added_at')) {
       context.handle(
         _addedAtMeta,
@@ -463,6 +490,10 @@ class $MemoryPhotosTable extends MemoryPhotos
         DriftSqlType.string,
         data['${effectivePrefix}file_path'],
       )!,
+      isCover: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_cover'],
+      )!,
       addedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}added_at'],
@@ -480,11 +511,13 @@ class MemoryPhoto extends DataClass implements Insertable<MemoryPhoto> {
   final int id;
   final int memoryId;
   final String filePath;
+  final bool isCover;
   final DateTime addedAt;
   const MemoryPhoto({
     required this.id,
     required this.memoryId,
     required this.filePath,
+    required this.isCover,
     required this.addedAt,
   });
   @override
@@ -493,6 +526,7 @@ class MemoryPhoto extends DataClass implements Insertable<MemoryPhoto> {
     map['id'] = Variable<int>(id);
     map['memory_id'] = Variable<int>(memoryId);
     map['file_path'] = Variable<String>(filePath);
+    map['is_cover'] = Variable<bool>(isCover);
     map['added_at'] = Variable<DateTime>(addedAt);
     return map;
   }
@@ -502,6 +536,7 @@ class MemoryPhoto extends DataClass implements Insertable<MemoryPhoto> {
       id: Value(id),
       memoryId: Value(memoryId),
       filePath: Value(filePath),
+      isCover: Value(isCover),
       addedAt: Value(addedAt),
     );
   }
@@ -515,6 +550,7 @@ class MemoryPhoto extends DataClass implements Insertable<MemoryPhoto> {
       id: serializer.fromJson<int>(json['id']),
       memoryId: serializer.fromJson<int>(json['memoryId']),
       filePath: serializer.fromJson<String>(json['filePath']),
+      isCover: serializer.fromJson<bool>(json['isCover']),
       addedAt: serializer.fromJson<DateTime>(json['addedAt']),
     );
   }
@@ -525,6 +561,7 @@ class MemoryPhoto extends DataClass implements Insertable<MemoryPhoto> {
       'id': serializer.toJson<int>(id),
       'memoryId': serializer.toJson<int>(memoryId),
       'filePath': serializer.toJson<String>(filePath),
+      'isCover': serializer.toJson<bool>(isCover),
       'addedAt': serializer.toJson<DateTime>(addedAt),
     };
   }
@@ -533,11 +570,13 @@ class MemoryPhoto extends DataClass implements Insertable<MemoryPhoto> {
     int? id,
     int? memoryId,
     String? filePath,
+    bool? isCover,
     DateTime? addedAt,
   }) => MemoryPhoto(
     id: id ?? this.id,
     memoryId: memoryId ?? this.memoryId,
     filePath: filePath ?? this.filePath,
+    isCover: isCover ?? this.isCover,
     addedAt: addedAt ?? this.addedAt,
   );
   MemoryPhoto copyWithCompanion(MemoryPhotosCompanion data) {
@@ -545,6 +584,7 @@ class MemoryPhoto extends DataClass implements Insertable<MemoryPhoto> {
       id: data.id.present ? data.id.value : this.id,
       memoryId: data.memoryId.present ? data.memoryId.value : this.memoryId,
       filePath: data.filePath.present ? data.filePath.value : this.filePath,
+      isCover: data.isCover.present ? data.isCover.value : this.isCover,
       addedAt: data.addedAt.present ? data.addedAt.value : this.addedAt,
     );
   }
@@ -555,13 +595,14 @@ class MemoryPhoto extends DataClass implements Insertable<MemoryPhoto> {
           ..write('id: $id, ')
           ..write('memoryId: $memoryId, ')
           ..write('filePath: $filePath, ')
+          ..write('isCover: $isCover, ')
           ..write('addedAt: $addedAt')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, memoryId, filePath, addedAt);
+  int get hashCode => Object.hash(id, memoryId, filePath, isCover, addedAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -569,6 +610,7 @@ class MemoryPhoto extends DataClass implements Insertable<MemoryPhoto> {
           other.id == this.id &&
           other.memoryId == this.memoryId &&
           other.filePath == this.filePath &&
+          other.isCover == this.isCover &&
           other.addedAt == this.addedAt);
 }
 
@@ -576,17 +618,20 @@ class MemoryPhotosCompanion extends UpdateCompanion<MemoryPhoto> {
   final Value<int> id;
   final Value<int> memoryId;
   final Value<String> filePath;
+  final Value<bool> isCover;
   final Value<DateTime> addedAt;
   const MemoryPhotosCompanion({
     this.id = const Value.absent(),
     this.memoryId = const Value.absent(),
     this.filePath = const Value.absent(),
+    this.isCover = const Value.absent(),
     this.addedAt = const Value.absent(),
   });
   MemoryPhotosCompanion.insert({
     this.id = const Value.absent(),
     required int memoryId,
     required String filePath,
+    this.isCover = const Value.absent(),
     this.addedAt = const Value.absent(),
   }) : memoryId = Value(memoryId),
        filePath = Value(filePath);
@@ -594,12 +639,14 @@ class MemoryPhotosCompanion extends UpdateCompanion<MemoryPhoto> {
     Expression<int>? id,
     Expression<int>? memoryId,
     Expression<String>? filePath,
+    Expression<bool>? isCover,
     Expression<DateTime>? addedAt,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (memoryId != null) 'memory_id': memoryId,
       if (filePath != null) 'file_path': filePath,
+      if (isCover != null) 'is_cover': isCover,
       if (addedAt != null) 'added_at': addedAt,
     });
   }
@@ -608,12 +655,14 @@ class MemoryPhotosCompanion extends UpdateCompanion<MemoryPhoto> {
     Value<int>? id,
     Value<int>? memoryId,
     Value<String>? filePath,
+    Value<bool>? isCover,
     Value<DateTime>? addedAt,
   }) {
     return MemoryPhotosCompanion(
       id: id ?? this.id,
       memoryId: memoryId ?? this.memoryId,
       filePath: filePath ?? this.filePath,
+      isCover: isCover ?? this.isCover,
       addedAt: addedAt ?? this.addedAt,
     );
   }
@@ -630,6 +679,9 @@ class MemoryPhotosCompanion extends UpdateCompanion<MemoryPhoto> {
     if (filePath.present) {
       map['file_path'] = Variable<String>(filePath.value);
     }
+    if (isCover.present) {
+      map['is_cover'] = Variable<bool>(isCover.value);
+    }
     if (addedAt.present) {
       map['added_at'] = Variable<DateTime>(addedAt.value);
     }
@@ -642,6 +694,7 @@ class MemoryPhotosCompanion extends UpdateCompanion<MemoryPhoto> {
           ..write('id: $id, ')
           ..write('memoryId: $memoryId, ')
           ..write('filePath: $filePath, ')
+          ..write('isCover: $isCover, ')
           ..write('addedAt: $addedAt')
           ..write(')'))
         .toString();
@@ -3034,6 +3087,7 @@ typedef $$MemoryPhotosTableCreateCompanionBuilder =
       Value<int> id,
       required int memoryId,
       required String filePath,
+      Value<bool> isCover,
       Value<DateTime> addedAt,
     });
 typedef $$MemoryPhotosTableUpdateCompanionBuilder =
@@ -3041,6 +3095,7 @@ typedef $$MemoryPhotosTableUpdateCompanionBuilder =
       Value<int> id,
       Value<int> memoryId,
       Value<String> filePath,
+      Value<bool> isCover,
       Value<DateTime> addedAt,
     });
 
@@ -3065,6 +3120,11 @@ class $$MemoryPhotosTableFilterComposer
 
   ColumnFilters<String> get filePath => $composableBuilder(
     column: $table.filePath,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isCover => $composableBuilder(
+    column: $table.isCover,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -3098,6 +3158,11 @@ class $$MemoryPhotosTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get isCover => $composableBuilder(
+    column: $table.isCover,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get addedAt => $composableBuilder(
     column: $table.addedAt,
     builder: (column) => ColumnOrderings(column),
@@ -3121,6 +3186,9 @@ class $$MemoryPhotosTableAnnotationComposer
 
   GeneratedColumn<String> get filePath =>
       $composableBuilder(column: $table.filePath, builder: (column) => column);
+
+  GeneratedColumn<bool> get isCover =>
+      $composableBuilder(column: $table.isCover, builder: (column) => column);
 
   GeneratedColumn<DateTime> get addedAt =>
       $composableBuilder(column: $table.addedAt, builder: (column) => column);
@@ -3162,11 +3230,13 @@ class $$MemoryPhotosTableTableManager
                 Value<int> id = const Value.absent(),
                 Value<int> memoryId = const Value.absent(),
                 Value<String> filePath = const Value.absent(),
+                Value<bool> isCover = const Value.absent(),
                 Value<DateTime> addedAt = const Value.absent(),
               }) => MemoryPhotosCompanion(
                 id: id,
                 memoryId: memoryId,
                 filePath: filePath,
+                isCover: isCover,
                 addedAt: addedAt,
               ),
           createCompanionCallback:
@@ -3174,11 +3244,13 @@ class $$MemoryPhotosTableTableManager
                 Value<int> id = const Value.absent(),
                 required int memoryId,
                 required String filePath,
+                Value<bool> isCover = const Value.absent(),
                 Value<DateTime> addedAt = const Value.absent(),
               }) => MemoryPhotosCompanion.insert(
                 id: id,
                 memoryId: memoryId,
                 filePath: filePath,
+                isCover: isCover,
                 addedAt: addedAt,
               ),
           withReferenceMapper: (p0) => p0

@@ -199,3 +199,63 @@ Completed
 - [x] Test collection navigation
 - [x] Test collection CRUD and memory relationships
 - [x] Verify existing memories remain intact
+
+Day 11 — Notes & Journaling
+14 / 14 completed
+Reset day
+[ ] Create Notes database table
+[ ] Update Drift database to schema version 4
+[ ] Generate database code
+[ ] Create Notes screen
+[ ] Implement persistent note creation
+[ ] Implement note editing
+[ ] Implement note deletion
+[ ] Display notes with dates
+[ ] Connect Notes to Collections navigation
+[ ] Test creating, editing and deleting notes
+[ ] Verify notes persist after restart
+[ ] Run Flutter analysis
+[ ] Launch and test on Windows
+[ ] Commit and push to GitHub
+
+Day 12 — Places & Location Memories
+17 / 17 completed
+Reset day
+[ ] Create Places database table
+[ ] Update database to schema version 7
+[ ] Create Place Photos table
+[ ] Generate database code
+[ ] Create Places screen
+[ ] Implement place creation and editing
+[ ] Implement place deletion
+[ ] Add address and coordinate fields
+[ ] Add place photo gallery and cover photo
+[ ] Connect memories to places
+[ ] Display connected memories on place details
+[ ] Preserve memories when deleting a place
+[ ] Test changing and removing place associations
+[ ] Verify persistence after restart
+[ ] Run Flutter analysis
+[ ] Launch and test on Windows
+[ ] Commit and push to GitHub
+
+Day 13 — Interests & Personal Collections
+17 / 17 completed
+Reset day
+[ ] Create Interests database table
+[ ] Update Drift database to schema version 8
+[ ] Generate database code
+[ ] Create Interests screen
+[ ] Implement interest creation
+[ ] Implement interest editing
+[ ] Implement interest deletion
+[ ] Display interest descriptions and dates
+[ ] Connect Interests to Collections navigation
+[ ] Add back navigation
+[ ] Refine typography and visual styling
+[ ] Test creating and editing interests
+[ ] Test deleting interests
+[ ] Verify persistence after restart
+[ ] Run Flutter analysis
+[ ] Launch and test on Windows
+[ ] Commit and push to GitHub

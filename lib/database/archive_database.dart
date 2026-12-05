@@ -11,6 +11,8 @@ import 'memory_photos_table.dart';
 import 'collections_table.dart';
 import 'collection_memories_table.dart';
 import 'notes_table.dart';
+import 'places_table.dart';
+import 'place_photos_table.dart';
 
 part 'archive_database.g.dart';
 
@@ -21,13 +23,15 @@ part 'archive_database.g.dart';
     Collections,
     CollectionMemories,
     Notes,
+    Places,
+    PlacePhotos,
   ],
 )
 class ArchiveDatabase extends _$ArchiveDatabase {
   ArchiveDatabase() : super(_openConnection());
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -46,6 +50,18 @@ class ArchiveDatabase extends _$ArchiveDatabase {
 
           if (from < 4) {
             await m.createTable(notes);
+          }
+
+          if (from < 5) {
+            await m.createTable(places);
+          }
+
+          if (from < 6) {
+            await m.createTable(placePhotos);
+          }
+
+          if (from < 7) {
+            await m.addColumn(memories, memories.placeId);
           }
         },
       );
@@ -87,7 +103,18 @@ class ArchiveDatabase extends _$ArchiveDatabase {
     });
   }
 
-  // PHOTO OPERATIONS
+  // MEMORIES LINKED TO A PLACE
+
+  Future<List<Memory>> getMemoriesForPlace(int placeId) {
+    return (select(memories)
+          ..where((memory) => memory.placeId.equals(placeId))
+          ..orderBy([
+            (memory) => OrderingTerm.desc(memory.date),
+          ]))
+        .get();
+  }
+
+  // MEMORY PHOTO OPERATIONS
 
   Future<int> insertPhoto({
     required int memoryId,
@@ -134,8 +161,7 @@ class ArchiveDatabase extends _$ArchiveDatabase {
   Future<List<Collection>> getAllCollections() {
     return (select(collections)
           ..orderBy([
-            (collection) =>
-                OrderingTerm.desc(collection.createdAt),
+            (collection) => OrderingTerm.desc(collection.createdAt),
           ]))
         .get();
   }
@@ -269,6 +295,168 @@ class ArchiveDatabase extends _$ArchiveDatabase {
 
   Future<bool> deleteNote(int id) {
     return (delete(notes)..where((note) => note.id.equals(id)))
+        .go()
+        .then((rowsDeleted) => rowsDeleted > 0);
+  }
+
+  // PLACES OPERATIONS
+
+  Future<int> insertPlace({
+    required String name,
+    required String description,
+    required String address,
+    double? latitude,
+    double? longitude,
+  }) {
+    return into(places).insert(
+      PlacesCompanion.insert(
+        name: name,
+        description: description,
+        address: Value(address),
+        latitude: Value(latitude),
+        longitude: Value(longitude),
+      ),
+    );
+  }
+
+  Future<List<Place>> getAllPlaces() {
+    return (select(places)
+          ..orderBy([
+            (place) => OrderingTerm.desc(place.createdAt),
+          ]))
+        .get();
+  }
+
+  Future<bool> updatePlace(
+    int id, {
+    required String name,
+    required String description,
+    required String address,
+    double? latitude,
+    double? longitude,
+  }) {
+    return (update(places)..where((place) => place.id.equals(id)))
+        .write(
+      PlacesCompanion(
+        name: Value(name),
+        description: Value(description),
+        address: Value(address),
+        latitude: Value(latitude),
+        longitude: Value(longitude),
+        updatedAt: Value(DateTime.now()),
+      ),
+    ).then((rowsUpdated) => rowsUpdated > 0);
+  }
+
+  Future<bool> deletePlace(int id) async {
+    return transaction(() async {
+      // Unlink memories before deleting the place.
+      await (update(memories)
+            ..where((memory) => memory.placeId.equals(id)))
+          .write(
+        const MemoriesCompanion(
+          placeId: Value(null),
+        ),
+      );
+
+      await (delete(placePhotos)
+            ..where((photo) => photo.placeId.equals(id)))
+          .go();
+
+      final rowsDeleted = await (delete(places)
+            ..where((place) => place.id.equals(id)))
+          .go();
+
+      return rowsDeleted > 0;
+    });
+  }
+
+  // PLACE PHOTO OPERATIONS
+
+  Future<int> insertPlacePhoto({
+    required int placeId,
+    required String filePath,
+    bool isCover = false,
+  }) async {
+    return transaction(() async {
+      if (isCover) {
+        await (update(placePhotos)
+              ..where((photo) => photo.placeId.equals(placeId)))
+            .write(
+          const PlacePhotosCompanion(
+            isCover: Value(false),
+          ),
+        );
+      }
+
+      return into(placePhotos).insert(
+        PlacePhotosCompanion.insert(
+          placeId: placeId,
+          filePath: filePath,
+          isCover: Value(isCover),
+        ),
+      );
+    });
+  }
+
+  Future<List<PlacePhoto>> getPhotosForPlace(int placeId) {
+    return (select(placePhotos)
+          ..where((photo) => photo.placeId.equals(placeId))
+          ..orderBy([
+            (photo) => OrderingTerm.desc(photo.addedAt),
+          ]))
+        .get();
+  }
+
+  Future<PlacePhoto?> getCoverPhotoForPlace(int placeId) {
+    return (select(placePhotos)
+          ..where(
+            (photo) =>
+                photo.placeId.equals(placeId) &
+                photo.isCover.equals(true),
+          )
+          ..limit(1))
+        .getSingleOrNull();
+  }
+
+  Future<bool> setCoverPhoto({
+    required int placeId,
+    required int photoId,
+  }) async {
+    return transaction(() async {
+      final selectedPhoto = await (select(placePhotos)
+            ..where(
+              (photo) =>
+                  photo.id.equals(photoId) &
+                  photo.placeId.equals(placeId),
+            ))
+          .getSingleOrNull();
+
+      if (selectedPhoto == null) return false;
+
+      await (update(placePhotos)
+            ..where((photo) => photo.placeId.equals(placeId)))
+          .write(
+        const PlacePhotosCompanion(
+          isCover: Value(false),
+        ),
+      );
+
+      await (update(placePhotos)
+            ..where((photo) => photo.id.equals(photoId)))
+          .write(
+        const PlacePhotosCompanion(
+          isCover: Value(true),
+        ),
+      );
+
+      return true;
+    });
+  }
+
+  Future<bool> deletePlacePhotoRecord(int photoId) {
+    return (delete(placePhotos)
+          ..where((photo) => photo.id.equals(photoId)))
         .go()
         .then((rowsDeleted) => rowsDeleted > 0);
   }

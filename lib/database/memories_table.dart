@@ -1,3 +1,4 @@
+
 import 'package:drift/drift.dart';
 
 class Memories extends Table {
@@ -8,4 +9,6 @@ class Memories extends Table {
   TextColumn get description => text()();
 
   DateTimeColumn get date => dateTime()();
+
+  IntColumn get placeId => integer().nullable()();
 }

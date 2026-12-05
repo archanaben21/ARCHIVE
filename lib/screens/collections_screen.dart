@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import 'memories_screen.dart';
 import 'notes_screen.dart';
+import 'places_screen.dart';
 
 class CollectionsScreen extends StatelessWidget {
   const CollectionsScreen({super.key});
@@ -11,7 +12,6 @@ class CollectionsScreen extends StatelessWidget {
   static const muted = Color(0xFF858078);
   static const card = Color(0xFFECE6DB);
   static const background = Color(0xFFF7F4EE);
-  static const accent = Color(0xFFAA9275);
 
   void _openSection(BuildContext context, String section) {
     debugPrint('ARCHIVE: Opening collection: $section');
@@ -34,7 +34,7 @@ class CollectionsScreen extends StatelessWidget {
         break;
 
       case 'Places':
-        page = const PlacesCollectionPage();
+        page = const PlacesScreen();
         break;
 
       case 'Interests':
@@ -208,224 +208,6 @@ class CollectionDetailPage extends StatelessWidget {
         ),
       ),
       body: child,
-    );
-  }
-}
-
-// PLACES PAGE
-
-class PlacesCollectionPage extends StatelessWidget {
-  const PlacesCollectionPage({super.key});
-
-  static const background = Color(0xFFF7F4EE);
-  static const card = Color(0xFFECE6DB);
-  static const charcoal = Color(0xFF33332F);
-  static const muted = Color(0xFF858078);
-  static const accent = Color(0xFFAA9275);
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: background,
-      appBar: AppBar(
-        backgroundColor: background,
-        foregroundColor: charcoal,
-        elevation: 0,
-        surfaceTintColor: Colors.transparent,
-        leading: IconButton(
-          tooltip: 'Back to Collections',
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-        title: const Text(
-          'Places',
-          style: TextStyle(
-            color: charcoal,
-            fontSize: 20,
-          ),
-        ),
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(28),
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 650),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const SizedBox(height: 12),
-                const Text(
-                  'Your places',
-                  style: TextStyle(
-                    fontSize: 32,
-                    color: charcoal,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                const Text(
-                  'A personal map of the places that make up your life.',
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: muted,
-                    height: 1.6,
-                  ),
-                ),
-                const SizedBox(height: 30),
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(28),
-                  decoration: BoxDecoration(
-                    color: card,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Column(
-                    children: [
-                      Container(
-                        width: 100,
-                        height: 100,
-                        decoration: const BoxDecoration(
-                          color: background,
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Icon(
-                          Icons.map_outlined,
-                          size: 48,
-                          color: accent,
-                        ),
-                      ),
-                      const SizedBox(height: 24),
-                      const Text(
-                        'Your world, collected.',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 23,
-                          color: charcoal,
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      const Text(
-                        'Save meaningful destinations, favourite '
-                        'corners, places you have visited and '
-                        'locations connected to your memories.',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 13,
-                          height: 1.7,
-                          color: muted,
-                        ),
-                      ),
-                      const SizedBox(height: 22),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 18,
-                          vertical: 10,
-                        ),
-                        decoration: BoxDecoration(
-                          border: Border.all(color: accent),
-                          borderRadius: BorderRadius.circular(5),
-                        ),
-                        child: const Text(
-                          'Your places will appear here',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: charcoal,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 28),
-                const Text(
-                  'What you can collect',
-                  style: TextStyle(
-                    fontSize: 19,
-                    color: charcoal,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                const _PlaceFeature(
-                  icon: Icons.location_on_outlined,
-                  title: 'Meaningful locations',
-                  description:
-                      'Keep the places you want to remember.',
-                ),
-                const SizedBox(height: 12),
-                const _PlaceFeature(
-                  icon: Icons.photo_outlined,
-                  title: 'Memories connected to places',
-                  description:
-                      'Bring your photos and experiences together.',
-                ),
-                const SizedBox(height: 12),
-                const _PlaceFeature(
-                  icon: Icons.public_outlined,
-                  title: 'Your personal map',
-                  description:
-                      'Build a visual record of the places in your life.',
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _PlaceFeature extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String description;
-
-  const _PlaceFeature({
-    required this.icon,
-    required this.title,
-    required this.description,
-  });
-
-  static const card = Color(0xFFECE6DB);
-  static const charcoal = Color(0xFF33332F);
-  static const muted = Color(0xFF858078);
-  static const accent = Color(0xFFAA9275);
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(17),
-      decoration: BoxDecoration(
-        color: card,
-        borderRadius: BorderRadius.circular(6),
-      ),
-      child: Row(
-        children: [
-          Icon(icon, size: 25, color: accent),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    color: charcoal,
-                  ),
-                ),
-                const SizedBox(height: 5),
-                Text(
-                  description,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    height: 1.4,
-                    color: muted,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
     );
   }
 }
@@ -666,7 +448,7 @@ class SimpleCollectionPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (title == 'Places') {
-      return const PlacesCollectionPage();
+      return const PlacesScreen();
     }
 
     if (title == 'Interests') {

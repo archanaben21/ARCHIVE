@@ -30,6 +30,7 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
   late final ArchiveDatabase _database;
 
   List<Memory> _memories = [];
+  List<Place> _places = [];
 
   final Map<int, List<MemoryPhoto>> _photos = {};
 
@@ -37,6 +38,7 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
   bool _isPickingPhotos = false;
 
   DateTime _selectedDate = DateTime.now();
+  int? _selectedPlaceId;
 
   @override
   void initState() {
@@ -45,10 +47,11 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
     _loadMemories();
   }
 
-  // LOAD MEMORIES AND THEIR PHOTOS
+  // LOAD MEMORIES, PLACES AND PHOTOS
 
   Future<void> _loadMemories() async {
     final memories = await _database.getAllMemories();
+    final places = await _database.getAllPlaces();
 
     final Map<int, List<MemoryPhoto>> loadedPhotos = {};
 
@@ -61,6 +64,7 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
 
     setState(() {
       _memories = memories;
+      _places = places;
       _photos
         ..clear()
         ..addAll(loadedPhotos);
@@ -78,6 +82,62 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
 
   String formatDate(DateTime date) {
     return '${date.day}/${date.month}/${date.year}';
+  }
+
+  String? _getPlaceName(int? placeId) {
+    if (placeId == null) return null;
+
+    for (final place in _places) {
+      if (place.id == placeId) return place.name;
+    }
+
+    return null;
+  }
+
+  // PLACE SELECTOR
+
+  Widget _buildPlaceSelector(
+    void Function(void Function()) updateDialog,
+  ) {
+    final validPlaceIds = _places.map((place) => place.id).toSet();
+
+    if (_selectedPlaceId != null &&
+        !validPlaceIds.contains(_selectedPlaceId)) {
+      _selectedPlaceId = null;
+    }
+
+    return DropdownButtonFormField<int?>(
+      value: _selectedPlaceId,
+      isExpanded: true,
+      decoration: const InputDecoration(
+        labelText: 'Associated place',
+        prefixIcon: Icon(
+          Icons.place_outlined,
+          color: accent,
+        ),
+        border: OutlineInputBorder(),
+      ),
+      items: [
+        const DropdownMenuItem<int?>(
+          value: null,
+          child: Text('No place selected'),
+        ),
+        ..._places.map(
+          (place) => DropdownMenuItem<int?>(
+            value: place.id,
+            child: Text(
+              place.name,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ),
+      ],
+      onChanged: (value) {
+        updateDialog(() {
+          _selectedPlaceId = value;
+        });
+      },
+    );
   }
 
   // PHOTO STORAGE DIRECTORY
@@ -109,6 +169,7 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
         title: title,
         description: description,
         date: _selectedDate,
+        placeId: Value(_selectedPlaceId),
       ),
     );
 
@@ -117,6 +178,7 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
     _titleController.clear();
     _descriptionController.clear();
     _selectedDate = DateTime.now();
+    _selectedPlaceId = null;
 
     if (!dialogContext.mounted) return;
 
@@ -140,6 +202,7 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
         title: Value(title),
         description: Value(description),
         date: Value(_selectedDate),
+        placeId: Value(_selectedPlaceId),
       ),
     );
 
@@ -148,6 +211,7 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
     _titleController.clear();
     _descriptionController.clear();
     _selectedDate = DateTime.now();
+    _selectedPlaceId = null;
 
     if (!dialogContext.mounted) return;
 
@@ -263,6 +327,7 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
     _titleController.clear();
     _descriptionController.clear();
     _selectedDate = DateTime.now();
+    _selectedPlaceId = null;
 
     await showDialog(
       context: context,
@@ -273,63 +338,67 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
               title: const Text('Create a memory'),
               content: SizedBox(
                 width: 400,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    TextField(
-                      controller: _titleController,
-                      decoration: const InputDecoration(
-                        labelText: 'Memory title',
-                        hintText: 'Give this moment a name',
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    TextField(
-                      controller: _descriptionController,
-                      maxLines: 4,
-                      decoration: const InputDecoration(
-                        labelText: 'Description',
-                        hintText: 'Write about this moment...',
-                        alignLabelWithHint: true,
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    Row(
-                      children: [
-                        const Icon(
-                          Icons.calendar_today_outlined,
-                          color: accent,
-                          size: 20,
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      TextField(
+                        controller: _titleController,
+                        decoration: const InputDecoration(
+                          labelText: 'Memory title',
+                          hintText: 'Give this moment a name',
                         ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: TextButton(
-                            onPressed: () async {
-                              final pickedDate =
-                                  await showDatePicker(
-                                context: dialogContext,
-                                initialDate: _selectedDate,
-                                firstDate: DateTime(2000),
-                                lastDate: DateTime.now(),
-                              );
+                      ),
+                      const SizedBox(height: 16),
+                      TextField(
+                        controller: _descriptionController,
+                        maxLines: 4,
+                        decoration: const InputDecoration(
+                          labelText: 'Description',
+                          hintText: 'Write about this moment...',
+                          alignLabelWithHint: true,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      _buildPlaceSelector(updateDialog),
+                      const SizedBox(height: 16),
+                      Row(
+                        children: [
+                          const Icon(
+                            Icons.calendar_today_outlined,
+                            color: accent,
+                            size: 20,
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: TextButton(
+                              onPressed: () async {
+                                final pickedDate =
+                                    await showDatePicker(
+                                  context: dialogContext,
+                                  initialDate: _selectedDate,
+                                  firstDate: DateTime(2000),
+                                  lastDate: DateTime.now(),
+                                );
 
-                              if (pickedDate != null) {
-                                updateDialog(() {
-                                  _selectedDate = pickedDate;
-                                });
-                              }
-                            },
-                            child: Text(
-                              'Select date: ${formatDate(_selectedDate)}',
-                              style: const TextStyle(
-                                color: charcoal,
+                                if (pickedDate != null) {
+                                  updateDialog(() {
+                                    _selectedDate = pickedDate;
+                                  });
+                                }
+                              },
+                              child: Text(
+                                'Select date: ${formatDate(_selectedDate)}',
+                                style: const TextStyle(
+                                  color: charcoal,
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                      ],
-                    ),
-                  ],
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
               ),
               actions: [
@@ -357,6 +426,7 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
     _titleController.text = memory.title;
     _descriptionController.text = memory.description;
     _selectedDate = memory.date;
+    _selectedPlaceId = memory.placeId;
 
     await showDialog(
       context: context,
@@ -367,61 +437,65 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
               title: const Text('Edit memory'),
               content: SizedBox(
                 width: 400,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    TextField(
-                      controller: _titleController,
-                      decoration: const InputDecoration(
-                        labelText: 'Memory title',
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    TextField(
-                      controller: _descriptionController,
-                      maxLines: 4,
-                      decoration: const InputDecoration(
-                        labelText: 'Description',
-                        alignLabelWithHint: true,
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    Row(
-                      children: [
-                        const Icon(
-                          Icons.calendar_today_outlined,
-                          color: accent,
-                          size: 20,
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      TextField(
+                        controller: _titleController,
+                        decoration: const InputDecoration(
+                          labelText: 'Memory title',
                         ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: TextButton(
-                            onPressed: () async {
-                              final pickedDate =
-                                  await showDatePicker(
-                                context: dialogContext,
-                                initialDate: _selectedDate,
-                                firstDate: DateTime(2000),
-                                lastDate: DateTime.now(),
-                              );
+                      ),
+                      const SizedBox(height: 16),
+                      TextField(
+                        controller: _descriptionController,
+                        maxLines: 4,
+                        decoration: const InputDecoration(
+                          labelText: 'Description',
+                          alignLabelWithHint: true,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      _buildPlaceSelector(updateDialog),
+                      const SizedBox(height: 16),
+                      Row(
+                        children: [
+                          const Icon(
+                            Icons.calendar_today_outlined,
+                            color: accent,
+                            size: 20,
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: TextButton(
+                              onPressed: () async {
+                                final pickedDate =
+                                    await showDatePicker(
+                                  context: dialogContext,
+                                  initialDate: _selectedDate,
+                                  firstDate: DateTime(2000),
+                                  lastDate: DateTime.now(),
+                                );
 
-                              if (pickedDate != null) {
-                                updateDialog(() {
-                                  _selectedDate = pickedDate;
-                                });
-                              }
-                            },
-                            child: Text(
-                              'Select date: ${formatDate(_selectedDate)}',
-                              style: const TextStyle(
-                                color: charcoal,
+                                if (pickedDate != null) {
+                                  updateDialog(() {
+                                    _selectedDate = pickedDate;
+                                  });
+                                }
+                              },
+                              child: Text(
+                                'Select date: ${formatDate(_selectedDate)}',
+                                style: const TextStyle(
+                                  color: charcoal,
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                      ],
-                    ),
-                  ],
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
               ),
               actions: [
@@ -446,6 +520,7 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
     _titleController.clear();
     _descriptionController.clear();
     _selectedDate = DateTime.now();
+    _selectedPlaceId = null;
   }
 
   // PHOTO GALLERY
@@ -517,6 +592,7 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
 
   Widget _buildMemoryCard(Memory memory) {
     final photoCount = (_photos[memory.id] ?? []).length;
+    final placeName = _getPlaceName(memory.placeId);
 
     return Card(
       color: cardColor,
@@ -570,6 +646,27 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
                 color: muted,
               ),
             ),
+            if (placeName != null) ...[
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  const Icon(
+                    Icons.place_outlined,
+                    size: 16,
+                    color: accent,
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    placeName,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      color: accent,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+            ],
             const SizedBox(height: 12),
             Row(
               children: [

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'memories_screen.dart';
 import 'notes_screen.dart';
 import 'places_screen.dart';
+import 'interests_screen.dart';
 
 class CollectionsScreen extends StatelessWidget {
   const CollectionsScreen({super.key});
@@ -38,7 +39,10 @@ class CollectionsScreen extends StatelessWidget {
         break;
 
       case 'Interests':
-        page = const InterestsCollectionPage();
+        page = const CollectionDetailPage(
+          title: 'Interests',
+          child: InterestsScreen(),
+        );
         break;
 
       default:
@@ -170,8 +174,6 @@ class CollectionsScreen extends StatelessWidget {
   }
 }
 
-// COMMON NAVIGATION PAGE FOR MEMORIES AND NOTES
-
 class CollectionDetailPage extends StatelessWidget {
   final String title;
   final Widget child;
@@ -212,227 +214,6 @@ class CollectionDetailPage extends StatelessWidget {
   }
 }
 
-// INTERESTS PAGE
-
-class InterestsCollectionPage extends StatelessWidget {
-  const InterestsCollectionPage({super.key});
-
-  static const background = Color(0xFFF7F4EE);
-  static const card = Color(0xFFECE6DB);
-  static const charcoal = Color(0xFF33332F);
-  static const muted = Color(0xFF858078);
-  static const accent = Color(0xFFAA9275);
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: background,
-      appBar: AppBar(
-        backgroundColor: background,
-        foregroundColor: charcoal,
-        elevation: 0,
-        surfaceTintColor: Colors.transparent,
-        leading: IconButton(
-          tooltip: 'Back to Collections',
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-        title: const Text(
-          'Interests',
-          style: TextStyle(
-            color: charcoal,
-            fontSize: 20,
-          ),
-        ),
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(28),
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 650),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const SizedBox(height: 12),
-                const Text(
-                  'Things you love',
-                  style: TextStyle(
-                    fontSize: 32,
-                    color: charcoal,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                const Text(
-                  'Collect the subjects, activities and ideas '
-                  'that make you curious about the world.',
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: muted,
-                    height: 1.6,
-                  ),
-                ),
-                const SizedBox(height: 30),
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(28),
-                  decoration: BoxDecoration(
-                    color: card,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Column(
-                    children: [
-                      Container(
-                        width: 100,
-                        height: 100,
-                        decoration: const BoxDecoration(
-                          color: background,
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Icon(
-                          Icons.favorite_border,
-                          size: 46,
-                          color: accent,
-                        ),
-                      ),
-                      const SizedBox(height: 24),
-                      const Text(
-                        'A collection of what inspires you.',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 22,
-                          color: charcoal,
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      const Text(
-                        'Your interests will have a home here. '
-                        'From favourite hobbies to new subjects '
-                        'you want to explore.',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 13,
-                          height: 1.7,
-                          color: muted,
-                        ),
-                      ),
-                      const SizedBox(height: 22),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 18,
-                          vertical: 10,
-                        ),
-                        decoration: BoxDecoration(
-                          border: Border.all(color: accent),
-                          borderRadius: BorderRadius.circular(5),
-                        ),
-                        child: const Text(
-                          'Your interests will appear here',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: charcoal,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 28),
-                const Text(
-                  'What you can collect',
-                  style: TextStyle(
-                    fontSize: 19,
-                    color: charcoal,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                const _InterestFeature(
-                  icon: Icons.palette_outlined,
-                  title: 'Hobbies and creativity',
-                  description:
-                      'Activities, crafts and creative pursuits.',
-                ),
-                const SizedBox(height: 12),
-                const _InterestFeature(
-                  icon: Icons.lightbulb_outline,
-                  title: 'Topics and ideas',
-                  description:
-                      'Subjects you love learning about.',
-                ),
-                const SizedBox(height: 12),
-                const _InterestFeature(
-                  icon: Icons.auto_stories_outlined,
-                  title: 'Books and discoveries',
-                  description:
-                      'Things you read, discover and want to revisit.',
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _InterestFeature extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String description;
-
-  const _InterestFeature({
-    required this.icon,
-    required this.title,
-    required this.description,
-  });
-
-  static const card = Color(0xFFECE6DB);
-  static const charcoal = Color(0xFF33332F);
-  static const muted = Color(0xFF858078);
-  static const accent = Color(0xFFAA9275);
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(17),
-      decoration: BoxDecoration(
-        color: card,
-        borderRadius: BorderRadius.circular(6),
-      ),
-      child: Row(
-        children: [
-          Icon(icon, size: 25, color: accent),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    color: charcoal,
-                  ),
-                ),
-                const SizedBox(height: 5),
-                Text(
-                  description,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    height: 1.4,
-                    color: muted,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// COMPATIBILITY PAGE FOR HOME SCREEN NAVIGATION
-
 class SimpleCollectionPage extends StatelessWidget {
   final String title;
   final String subtitle;
@@ -452,7 +233,10 @@ class SimpleCollectionPage extends StatelessWidget {
     }
 
     if (title == 'Interests') {
-      return const InterestsCollectionPage();
+      return const CollectionDetailPage(
+        title: 'Interests',
+        child: InterestsScreen(),
+      );
     }
 
     return Scaffold(

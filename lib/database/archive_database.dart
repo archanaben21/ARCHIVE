@@ -13,6 +13,7 @@ import 'collection_memories_table.dart';
 import 'notes_table.dart';
 import 'places_table.dart';
 import 'place_photos_table.dart';
+import 'interests_table.dart';
 
 part 'archive_database.g.dart';
 
@@ -25,13 +26,14 @@ part 'archive_database.g.dart';
     Notes,
     Places,
     PlacePhotos,
+    Interests,
   ],
 )
 class ArchiveDatabase extends _$ArchiveDatabase {
   ArchiveDatabase() : super(_openConnection());
 
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -62,6 +64,10 @@ class ArchiveDatabase extends _$ArchiveDatabase {
 
           if (from < 7) {
             await m.addColumn(memories, memories.placeId);
+          }
+
+          if (from < 8) {
+            await m.createTable(interests);
           }
         },
       );
@@ -350,7 +356,6 @@ class ArchiveDatabase extends _$ArchiveDatabase {
 
   Future<bool> deletePlace(int id) async {
     return transaction(() async {
-      // Unlink memories before deleting the place.
       await (update(memories)
             ..where((memory) => memory.placeId.equals(id)))
           .write(
@@ -457,6 +462,49 @@ class ArchiveDatabase extends _$ArchiveDatabase {
   Future<bool> deletePlacePhotoRecord(int photoId) {
     return (delete(placePhotos)
           ..where((photo) => photo.id.equals(photoId)))
+        .go()
+        .then((rowsDeleted) => rowsDeleted > 0);
+  }
+
+  // INTERESTS OPERATIONS
+
+  Future<int> insertInterest({
+    required String name,
+    required String description,
+  }) {
+    return into(interests).insert(
+      InterestsCompanion.insert(
+        name: name,
+        description: description,
+      ),
+    );
+  }
+
+  Future<List<Interest>> getAllInterests() {
+    return (select(interests)
+          ..orderBy([
+            (interest) => OrderingTerm.desc(interest.createdAt),
+          ]))
+        .get();
+  }
+
+  Future<bool> updateInterest(
+    int id, {
+    required String name,
+    required String description,
+  }) {
+    return (update(interests)..where((interest) => interest.id.equals(id)))
+        .write(
+      InterestsCompanion(
+        name: Value(name),
+        description: Value(description),
+        updatedAt: Value(DateTime.now()),
+      ),
+    ).then((rowsUpdated) => rowsUpdated > 0);
+  }
+
+  Future<bool> deleteInterest(int id) {
+    return (delete(interests)..where((interest) => interest.id.equals(id)))
         .go()
         .then((rowsDeleted) => rowsDeleted > 0);
   }
